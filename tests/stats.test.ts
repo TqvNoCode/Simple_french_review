@@ -4,18 +4,18 @@ import { computeCategoryStats } from '../src/lib/stats';
 import { createInitialProgress } from '../src/lib/storage';
 
 describe('computeCategoryStats', () => {
-  it('starts with 0 achieved, 0 failed, and 60 untouched across 3 grouped categories', () => {
+  it('starts with 0 achieved, 0 failed, and 75 untouched across 3 grouped categories', () => {
     const stats = computeCategoryStats(allQuestions, createInitialProgress());
-    expect(stats.total).toBe(60);
+    expect(stats.total).toBe(75);
     expect(stats.achieved).toBe(0);
     expect(stats.failed).toBe(0);
-    expect(stats.untouched).toBe(60);
+    expect(stats.untouched).toBe(75);
     expect(stats.achievedPct).toBe(0);
     expect(stats.failedPct).toBe(0);
     expect(stats.untouchedPct).toBe(100);
 
     expect(stats.rows.map((r) => [r.categoryId, r.total])).toEqual([
-      ['mcq', 25],
+      ['mcq', 40],
       ['fill', 30],
       ['error-correction', 5],
     ]);
@@ -44,14 +44,14 @@ describe('computeCategoryStats', () => {
     const stats = computeCategoryStats(allQuestions, progress);
     expect(stats.achieved).toBe(4);
     expect(stats.failed).toBe(2);
-    expect(stats.untouched).toBe(54);
+    expect(stats.untouched).toBe(69);
 
     const mcq = stats.rows.find((r) => r.categoryId === 'mcq')!;
     expect(mcq.achieved).toBe(2);
     expect(mcq.failed).toBe(1);
-    expect(mcq.untouched).toBe(22);
-    expect(mcq.achievedPct).toBe(8);
-    expect(mcq.failedPct).toBe(4);
+    expect(mcq.untouched).toBe(37);
+    expect(mcq.achievedPct).toBe(5);
+    expect(mcq.failedPct).toBe(3);
 
     const fill = stats.rows.find((r) => r.categoryId === 'fill')!;
     expect(fill.achieved).toBe(1);

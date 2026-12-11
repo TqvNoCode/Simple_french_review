@@ -113,7 +113,9 @@ export function IrregularVerbsSection({
           </div>
 
           <div className="pt-5">
-            <h3 className="font-medium text-ink">Phân từ quá khứ (Participe passé) bất quy tắc (12 động từ)</h3>
+            <h3 className="font-medium text-ink">
+              Phân từ quá khứ (Participe passé) bất quy tắc ({grammar.irregularParticiples.length} động từ)
+            </h3>
             <dl className="mt-3 grid grid-cols-1 gap-x-8 divide-y divide-border-subtle sm:grid-cols-2 md:grid-cols-3">
               {grammar.irregularParticiples.map((pp) => (
                 <div key={pp.infinitive} className="flex items-center justify-between gap-3 py-2.5">

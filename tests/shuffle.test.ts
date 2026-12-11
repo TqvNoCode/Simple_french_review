@@ -21,8 +21,8 @@ describe('shuffleArray', () => {
     };
 
     const first = shuffleArray(allQuestions.map((q) => q.id), lcg);
-    expect(first).toHaveLength(60);
-    expect(new Set(first).size).toBe(60);
+    expect(first).toHaveLength(75);
+    expect(new Set(first).size).toBe(75);
     expect(first).not.toEqual(allQuestions.map((q) => q.id));
   });
 });

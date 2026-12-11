@@ -124,3 +124,31 @@ export interface StudySet {
   passages: PassageData[];
   questions: StudyQuestion[];
 }
+
+export type ConjugationTenseKey =
+  | 'futur_simple'
+  | 'futur_proche'
+  | 'imparfait'
+  | 'passe_compose';
+
+export type FrenchSubject =
+  | 'je'
+  | 'tu'
+  | 'il'
+  | 'elle'
+  | 'nous'
+  | 'vous'
+  | 'ils'
+  | 'elles';
+
+export type PolarityFilter = 'all' | 'affirmative' | 'negative';
+
+export interface VerbConjugationEntry {
+  infinitive: string;
+  meaning: string;
+  auxiliary: 'avoir' | 'être';
+  impersonal?: boolean;
+  conjugations: Record<ConjugationTenseKey, Partial<Record<FrenchSubject, string>>>;
+  note: string;
+}
+

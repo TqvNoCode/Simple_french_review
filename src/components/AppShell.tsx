@@ -1,9 +1,9 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { BarChart3, BookOpen, CheckCircle2, PenLine, RotateCcw, XCircle } from 'lucide-react';
+import { BarChart3, BookOpen, CheckCircle2, Languages, PenLine, RotateCcw, XCircle } from 'lucide-react';
 
-export type ActiveTab = 'practice' | 'mistakes' | 'stats' | 'cheatsheet';
+export type ActiveTab = 'practice' | 'conjugation' | 'mistakes' | 'stats' | 'cheatsheet';
 
-const TAB_ORDER: ActiveTab[] = ['practice', 'mistakes', 'stats', 'cheatsheet'];
+const TAB_ORDER: ActiveTab[] = ['practice', 'conjugation', 'mistakes', 'stats', 'cheatsheet'];
 
 interface AppShellProps {
   activeTab: ActiveTab;
@@ -27,6 +27,7 @@ export function AppShell({
   const [confirmReset, setConfirmReset] = useState(false);
   const tabRefs = useRef<Record<ActiveTab, HTMLButtonElement | null>>({
     practice: null,
+    conjugation: null,
     mistakes: null,
     stats: null,
     cheatsheet: null,
@@ -144,7 +145,7 @@ export function AppShell({
             <div
               role="tablist"
               onKeyDown={handleTabListKeyDown}
-              className="flex flex-nowrap gap-3.5 overflow-x-auto border-t border-border-subtle pt-2 sm:gap-6 sm:overflow-visible sm:pt-3"
+              className="flex flex-wrap gap-x-3.5 gap-y-1 border-t border-border-subtle pt-2 sm:flex-nowrap sm:gap-6 sm:pt-3"
             >
               <button
                 ref={(el) => {
@@ -165,6 +166,27 @@ export function AppShell({
               >
                 <PenLine className="hidden h-4 w-4 sm:inline-block" aria-hidden="true" />
                 Luyện tập có hướng dẫn
+              </button>
+
+              <button
+                ref={(el) => {
+                  tabRefs.current.conjugation = el;
+                }}
+                type="button"
+                role="tab"
+                id="tab-conjugation"
+                aria-controls="panel-conjugation"
+                aria-selected={activeTab === 'conjugation'}
+                tabIndex={activeTab === 'conjugation' ? 0 : -1}
+                onClick={() => onSelectTab('conjugation')}
+                className={`-mb-px inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 pb-2.5 text-xs sm:min-h-0 sm:pb-3 sm:text-sm ${
+                  activeTab === 'conjugation'
+                    ? 'border-accent font-medium text-ink'
+                    : 'border-transparent text-ink-muted hover:text-ink'
+                }`}
+              >
+                <Languages className="hidden h-4 w-4 sm:inline-block" aria-hidden="true" />
+                Chia động từ
               </button>
 
               <button

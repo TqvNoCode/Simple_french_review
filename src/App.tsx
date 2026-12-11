@@ -2,10 +2,16 @@ import { useMemo, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { AppShell, type ActiveTab } from './components/AppShell';
 import { CheatSheetView } from './components/CheatSheet/CheatSheetView';
+import { ConjugationDrillView } from './components/Conjugation/ConjugationDrillView';
 import { MistakeQueueView } from './components/MistakeQueue/MistakeQueueView';
 import { PracticeView } from './components/Practice/PracticeView';
 import { StatsView } from './components/Stats/StatsView';
-import { allQuestions, combinedGrammar, combinedVocabulary } from './data/frenchData';
+import {
+  allQuestions,
+  combinedGrammar,
+  combinedVocabulary,
+  verbConjugationDb,
+} from './data/frenchData';
 import {
   recordPracticeOutcome,
   type AttemptState,
@@ -77,6 +83,12 @@ export default function App() {
           questions={allQuestions}
           progress={progress}
           onRecordAttempt={handleRecordGuidedAttempt}
+        />
+      )}
+      {activeTab === 'conjugation' && (
+        <ConjugationDrillView
+          key={`conj-${resetVersion}`}
+          verbs={verbConjugationDb}
         />
       )}
       {activeTab === 'mistakes' && (

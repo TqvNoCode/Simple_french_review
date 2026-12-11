@@ -1,12 +1,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { allQuestions, getPassageById, studySets } from '../src/data/frenchData';
+import {
+  allQuestions,
+  combinedGrammar,
+  getPassageById,
+  studySets,
+  verbConjugationDb,
+} from '../src/data/frenchData';
 import { ex1Set } from '../src/data/sets/ex1';
+import { ex2Set } from '../src/data/sets/ex2';
 
 const STUDY_DATA_DIR = path.resolve(process.cwd(), 'study_data');
 const EX1_PATH = path.join(STUDY_DATA_DIR, 'EX1.md');
+const EX2_PATH = path.join(STUDY_DATA_DIR, 'EX2.md');
 const EX1_MD = fs.readFileSync(EX1_PATH, 'utf8');
+const EX2_MD = fs.readFileSync(EX2_PATH, 'utf8');
 
 function extractSection(markdown: string, startHeading: string, endHeading?: string): string {
   const startIdx = markdown.indexOf(startHeading);
@@ -186,5 +195,37 @@ describe('study_data directory & EX1.md 100% lossless integrity', () => {
       expect(EX1_MD).toContain(token);
       expect(serialized).toContain(token);
     }
+  });
+
+  it('extracts 100% of net-new EX2.md Bài 1B, grammar additions, and 18-verb JSON verbatim without duplicates', () => {
+    const b1bText = extractSection(EX2_MD, '### BÀI 1B:', '### BÀI 2:');
+    const mdB1bCount = (b1bText.match(/^\s*\d+\.\s/gm) ?? []).length;
+    expect(mdB1bCount).toBe(15);
+    expect(ex2Set.questions).toHaveLength(mdB1bCount);
+
+    const ansB1b = extractSection(EX2_MD, '### Đáp án Bài 1B', '### Đáp án Bài 2');
+    expect((ansB1b.match(/^\s*\d+\.\s/gm) ?? []).length).toBe(15);
+
+    // Combined deduplicated question pool: 60 (EX1) + 15 (EX2 net-new) = 75, zero duplicate prompts
+    expect(allQuestions).toHaveLength(75);
+    const normalizedPrompts = new Set(allQuestions.map((q) => q.prompt.trim().toLowerCase()));
+    expect(normalizedPrompts.size).toBe(75);
+
+    // Combined irregular participles: 12 (EX1) + 3 (boire/lire/écrire) = 15
+    expect(combinedGrammar.irregularParticiples).toHaveLength(15);
+    expect(combinedGrammar.irregularParticiples.map((p) => p.infinitive)).toEqual(
+      expect.arrayContaining(['boire', 'lire', 'écrire'])
+    );
+
+    // Trap #2 negation preserves net-new Futur simple / Imparfait example from EX2.md
+    const trapNeg = combinedGrammar.traps.find((t) => t.id === 'trap-negation');
+    expect(trapNeg?.examples).toContain('Futur simple / Imparfait: Je ne viendrai pas / Je ne voulais pas.');
+
+    // Verbatim JSON block match for PHẦN 5 18-verb conjugation DB
+    const jsonMatch = EX2_MD.match(/```json\s*([\s\S]*?)\s*```/);
+    expect(jsonMatch).not.toBeNull();
+    const parsedDb = JSON.parse(jsonMatch![1]);
+    expect(parsedDb).toHaveLength(18);
+    expect(verbConjugationDb).toEqual(parsedDb);
   });
 });

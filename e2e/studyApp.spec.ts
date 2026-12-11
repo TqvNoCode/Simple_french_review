@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { allQuestions } from '../src/data/frenchData';
-import type { StudyQuestion } from '../src/types/french';
+import { allQuestions, verbConjugationDb } from '../src/data/frenchData';
+import { buildConjugationDrillQuestion } from '../src/lib/conjugationEngine';
+import type { ConjugationTenseKey, FrenchSubject, StudyQuestion } from '../src/types/french';
 
 async function findVisibleQuestion(page: Page): Promise<StudyQuestion> {
   const promptText = (
@@ -20,7 +21,9 @@ function optionKeyToDigit(key: string): string {
 }
 
 test.describe('French Study App E2E & Accessibility', () => {
-  test('4-tab order ends with Tra cứu nhanh and Active Recall + search work', async ({ page }) => {
+  test('5-tab order ends with Tra cứu nhanh and Active Recall + 15 irregular participles + search work', async ({
+    page,
+  }) => {
     await page.goto('/');
 
     await expect(
@@ -29,15 +32,18 @@ test.describe('French Study App E2E & Accessibility', () => {
     await expect(page.getByLabel('Chọn bộ đề ôn tập')).toHaveCount(0);
 
     const tabs = page.getByRole('tab');
-    await expect(tabs).toHaveCount(4);
+    await expect(tabs).toHaveCount(5);
     await expect(tabs.nth(0)).toContainText('Luyện tập có hướng dẫn');
-    await expect(tabs.nth(1)).toContainText('Hàng đợi lỗi sai');
-    await expect(tabs.nth(2)).toContainText('Thống kê');
-    await expect(tabs.nth(3)).toContainText('Tra cứu nhanh');
+    await expect(tabs.nth(1)).toContainText('Chia động từ');
+    await expect(tabs.nth(2)).toContainText('Hàng đợi lỗi sai');
+    await expect(tabs.nth(3)).toContainText('Thống kê');
+    await expect(tabs.nth(4)).toContainText('Tra cứu nhanh');
 
-    await tabs.nth(3).click();
+    await tabs.nth(4).click();
     await page.getByRole('button', { name: 'Bất quy tắc' }).click();
     await expect(page.getByText('ser-')).toBeVisible();
+    await expect(page.getByText('15 động từ')).toBeVisible();
+    await expect(page.getByText('boire')).toBeVisible();
 
     await page.getByRole('button', { name: 'Chế độ tự dò' }).click();
     await expect(page.getByText('ser-')).toHaveCount(0);
@@ -54,7 +60,7 @@ test.describe('French Study App E2E & Accessibility', () => {
     await expect(page.getByText('le salon')).toHaveCount(0);
   });
 
-  test('Hardening: Header Đạt/Chưa đạt starts at 0, Reset clears state, Arrow keys switch 4 WAI-ARIA tabs', async ({
+  test('Hardening: Header Đạt/Chưa đạt starts at 0, Reset clears state, Arrow keys switch 5 WAI-ARIA tabs', async ({
     page,
   }) => {
     const consoleIssues: string[] = [];
@@ -75,6 +81,8 @@ test.describe('French Study App E2E & Accessibility', () => {
     await expect(tabPractice).toHaveAttribute('aria-selected', 'true');
     await tabPractice.focus();
     await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('tab', { name: /Chia động từ/ })).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('tab', { name: /Hàng đợi lỗi sai/ })).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('tab', { name: /Thống kê/ })).toHaveAttribute('aria-selected', 'true');
@@ -84,8 +92,8 @@ test.describe('French Study App E2E & Accessibility', () => {
     await expect(tabPractice).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tabpanel')).toBeVisible();
 
-    // Filter to Trắc nghiệm (25) and answer correctly -> Đạt = 1, Chưa đạt = 0
-    await page.getByRole('button', { name: 'Trắc nghiệm (25)' }).click();
+    // Filter to Trắc nghiệm (40) and answer correctly -> Đạt = 1, Chưa đạt = 0
+    await page.getByRole('button', { name: 'Trắc nghiệm (40)' }).click();
     const firstQ = await findVisibleQuestion(page);
     await page.keyboard.press(optionKeyToDigit(firstQ.correctAnswer));
     await page.keyboard.press('Enter');
@@ -131,16 +139,16 @@ test.describe('French Study App E2E & Accessibility', () => {
     await expect(page.getByTestId('header-achieved-count')).toHaveText('0');
     await expect(page.getByTestId('header-failed-count')).toHaveText('0');
 
-    // Verify grouped filters exist with exact counts
-    await expect(page.getByRole('button', { name: 'Tất cả (60)' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Trắc nghiệm (25)' })).toBeVisible();
+    // Verify grouped filters exist with exact counts (60 EX1 + 15 EX2 Bài 1B = 75)
+    await expect(page.getByRole('button', { name: 'Tất cả (75)' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Trắc nghiệm (40)' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Điền từ (30)' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Tìm lỗi sai (5)' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Trộn lại' }).click();
 
-    // 1. Trắc nghiệm (25): H hint, Attempt 1 wrong -> Chưa đạt becomes 1 immediately!
-    await page.getByRole('button', { name: 'Trắc nghiệm (25)' }).click();
+    // 1. Trắc nghiệm (40): H hint, Attempt 1 wrong -> Chưa đạt becomes 1 immediately!
+    await page.getByRole('button', { name: 'Trắc nghiệm (40)' }).click();
     const mcq1 = await findVisibleQuestion(page);
     const wrongKeys = (['A', 'B', 'C', 'D'] as const).filter((k) => k !== mcq1.correctAnswer);
 
@@ -241,7 +249,52 @@ test.describe('French Study App E2E & Accessibility', () => {
     expect(consoleIssues).toEqual([]);
   });
 
-  test('Passes WCAG 2.1 AA axe-core checks on all 4 tabs and avoids horizontal overflow across viewports', async ({
+  test('Conjugation drill tab supports tense & negative filters, guided hint, and keyboard workflow', async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+
+    await page.getByRole('tab', { name: /Chia động từ/ }).click();
+    await page.getByRole('button', { name: 'Futur simple' }).click();
+    await page.getByRole('button', { name: 'Phủ định' }).click();
+
+    await expect(page.getByText('Phủ định (ne ... pas)')).toBeVisible();
+
+    const promptParagraph = page.locator('#panel-conjugation article p.font-serif').first();
+    const subjectText = (await promptParagraph.locator('span[lang="fr"]').innerText()).trim() as FrenchSubject;
+    const infText = (await promptParagraph.locator('strong[lang="fr"]').innerText()).trim();
+    const verbEntry = verbConjugationDb.find((v) => v.infinitive === infText);
+    if (!verbEntry) {
+      throw new Error(`Unknown verb in conjugation drill UI: ${infText}`);
+    }
+
+    const expected = buildConjugationDrillQuestion({
+      verb: verbEntry,
+      subject: subjectText,
+      tense: 'futur_simple' satisfies ConjugationTenseKey,
+      polarity: 'negative',
+    });
+
+    const drillInput = page.locator('#conjugation-drill-input');
+    await drillInput.fill('je ne sais pas du tout');
+    await drillInput.press('Enter');
+    await expect(page.getByTestId('guided-hint-banner')).toBeVisible();
+
+    await drillInput.fill(expected.correctAnswer);
+    await drillInput.press('Enter');
+    await expect(page.getByTestId('correct-banner')).toBeVisible();
+    await expect(page.getByText('Đúng: 1')).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('verify-conjugation-desktop.png'), fullPage: false });
+
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('correct-banner')).toHaveCount(0);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({ path: testInfo.outputPath('verify-conjugation-mobile.png'), fullPage: false });
+  });
+
+  test('Passes WCAG 2.1 AA axe-core checks on all 5 tabs and avoids horizontal overflow across viewports', async ({
     page,
   }, testInfo) => {
     const consoleIssues: string[] = [];
@@ -255,9 +308,10 @@ test.describe('French Study App E2E & Accessibility', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
 
-    // Scan all 4 tabs on desktop
+    // Scan all 5 tabs on desktop
     for (const tabRegex of [
       /Luyện tập có hướng dẫn/,
+      /Chia động từ/,
       /Hàng đợi lỗi sai/,
       /Thống kê/,
       /Tra cứu nhanh/,
