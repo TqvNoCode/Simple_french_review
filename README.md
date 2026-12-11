@@ -15,9 +15,3 @@ npm run dev
 npm run check:task
 npm run test:e2e
 ```
-
-## Deploy lên GitHub Pages
-
-1. Đẩy code lên nhánh `main` hoặc `master` trên GitHub.
-2. Vào **Settings → Pages → Build and deployment → Source** và chọn **GitHub Actions**.
-3. Workflow `.github/workflows/deploy.yml` sẽ tự động kiểm tra, build `dist/` và publish web.
