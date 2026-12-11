@@ -1,8 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { BookOpen, CheckCircle2, PenLine, RotateCcw } from 'lucide-react';
 import type { StudySet } from '../types/french';
 
 export type ActiveTab = 'cheatsheet' | 'practice' | 'mistakes';
+
+const TAB_ORDER: ActiveTab[] = ['cheatsheet', 'practice', 'mistakes'];
 
 interface AppShellProps {
   studySets: StudySet[];
@@ -30,6 +32,11 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const [confirmReset, setConfirmReset] = useState(false);
+  const tabRefs = useRef<Record<ActiveTab, HTMLButtonElement | null>>({
+    cheatsheet: null,
+    practice: null,
+    mistakes: null,
+  });
 
   const handleResetClick = () => {
     if (!confirmReset) {
@@ -40,8 +47,37 @@ export function AppShell({
     setConfirmReset(false);
   };
 
+  const handleTabListKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const idx = TAB_ORDER.indexOf(activeTab);
+    let nextIdx: number | null = null;
+
+    if (event.key === 'ArrowRight') {
+      nextIdx = (idx + 1) % TAB_ORDER.length;
+    } else if (event.key === 'ArrowLeft') {
+      nextIdx = (idx - 1 + TAB_ORDER.length) % TAB_ORDER.length;
+    } else if (event.key === 'Home') {
+      nextIdx = 0;
+    } else if (event.key === 'End') {
+      nextIdx = TAB_ORDER.length - 1;
+    }
+
+    if (nextIdx !== null) {
+      event.preventDefault();
+      const nextTab = TAB_ORDER[nextIdx];
+      onSelectTab(nextTab);
+      tabRefs.current[nextTab]?.focus();
+    }
+  };
+
   return (
     <div className="min-h-screen bg-paper text-ink">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:border focus:border-accent focus:bg-surface focus:px-3.5 focus:py-2 focus:text-sm focus:font-medium focus:text-accent"
+      >
+        Chuyển tới nội dung chính
+      </a>
+
       <header className="border-b border-border-editorial bg-surface">
         <div className="mx-auto max-w-4xl px-4 pt-6 sm:px-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-baseline sm:justify-between">
@@ -108,12 +144,21 @@ export function AppShell({
           </div>
 
           <nav aria-label="Chế độ học" className="mt-5">
-            <div role="tablist" className="flex flex-wrap gap-6 border-t border-border-subtle pt-3">
+            <div
+              role="tablist"
+              onKeyDown={handleTabListKeyDown}
+              className="flex flex-wrap gap-6 border-t border-border-subtle pt-3"
+            >
               <button
+                ref={(el) => {
+                  tabRefs.current.cheatsheet = el;
+                }}
                 type="button"
                 role="tab"
                 id="tab-cheatsheet"
+                aria-controls="panel-cheatsheet"
                 aria-selected={activeTab === 'cheatsheet'}
+                tabIndex={activeTab === 'cheatsheet' ? 0 : -1}
                 onClick={() => onSelectTab('cheatsheet')}
                 className={`-mb-px inline-flex items-center gap-2 border-b-2 pb-3 text-sm ${
                   activeTab === 'cheatsheet'
@@ -126,10 +171,15 @@ export function AppShell({
               </button>
 
               <button
+                ref={(el) => {
+                  tabRefs.current.practice = el;
+                }}
                 type="button"
                 role="tab"
                 id="tab-practice"
+                aria-controls="panel-practice"
                 aria-selected={activeTab === 'practice'}
+                tabIndex={activeTab === 'practice' ? 0 : -1}
                 onClick={() => onSelectTab('practice')}
                 className={`-mb-px inline-flex items-center gap-2 border-b-2 pb-3 text-sm ${
                   activeTab === 'practice'
@@ -142,10 +192,15 @@ export function AppShell({
               </button>
 
               <button
+                ref={(el) => {
+                  tabRefs.current.mistakes = el;
+                }}
                 type="button"
                 role="tab"
                 id="tab-mistakes"
+                aria-controls="panel-mistakes"
                 aria-selected={activeTab === 'mistakes'}
+                tabIndex={activeTab === 'mistakes' ? 0 : -1}
                 onClick={() => onSelectTab('mistakes')}
                 className={`-mb-px inline-flex items-center gap-2 border-b-2 pb-3 text-sm ${
                   activeTab === 'mistakes'
@@ -169,7 +224,15 @@ export function AppShell({
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 py-7 sm:px-6">{children}</main>
+      <main id="main-content" className="mx-auto max-w-4xl px-4 py-7 sm:px-6">
+        <div
+          role="tabpanel"
+          id={`panel-${activeTab}`}
+          aria-labelledby={`tab-${activeTab}`}
+        >
+          {children}
+        </div>
+      </main>
     </div>
   );
 }

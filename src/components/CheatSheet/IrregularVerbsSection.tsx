@@ -37,7 +37,7 @@ export function IrregularVerbsSection({
               {grammar.futurIrregulars.map((verb) => (
                 <tr key={verb.infinitive} className="align-middle">
                   <td className="py-2.5 pr-4">
-                    <span className="font-serif text-base font-medium text-ink">{verb.infinitive}</span>
+                    <span lang="fr" className="font-serif text-base font-medium text-ink">{verb.infinitive}</span>
                     {verb.note && <span className="ml-1.5 text-xs italic text-ink-muted">({verb.note})</span>}
                   </td>
                   <td className="py-2.5 pr-4">
@@ -48,7 +48,7 @@ export function IrregularVerbsSection({
                       onToggle={onToggleCell}
                       placeholder="Dò gốc"
                     >
-                      <code className="font-mono text-sm font-medium text-accent">{verb.stem}</code>
+                      <code lang="fr" className="font-mono text-sm font-medium text-accent">{verb.stem}</code>
                     </RecallCell>
                   </td>
                   <td className="py-2.5 pr-4">
@@ -59,7 +59,7 @@ export function IrregularVerbsSection({
                       onToggle={onToggleCell}
                       placeholder="Dò ví dụ"
                     >
-                      <span className="font-serif text-ink">{verb.examples}</span>
+                      <span lang="fr" className="font-serif text-ink">{verb.examples}</span>
                     </RecallCell>
                   </td>
                   <td className="py-2.5 text-ink-muted">{verb.meaning}</td>
@@ -87,7 +87,7 @@ export function IrregularVerbsSection({
                 onToggle={onToggleCell}
                 placeholder="Dò 6 ngôi của être"
               >
-                <span className="font-serif text-ink">{grammar.imparfaitSpecial.forms.join(' · ')}</span>
+                <span lang="fr" className="font-serif text-ink">{grammar.imparfaitSpecial.forms.join(' · ')}</span>
               </RecallCell>
             </div>
           </div>
@@ -98,7 +98,7 @@ export function IrregularVerbsSection({
               {grammar.passeComposeEtre.summary} Động từ phản thân:{' '}
               <em className="font-serif">{grammar.passeComposeEtre.reflexiveExample}</em>
             </p>
-            <p className="mt-2.5 font-serif text-base leading-relaxed text-ink">
+            <p lang="fr" className="mt-2.5 font-serif text-base leading-relaxed text-ink">
               {grammar.passeComposeEtre.vandertrampVerbs.join(' · ')}
             </p>
             <p className="mt-2.5 text-ink">
@@ -114,7 +114,7 @@ export function IrregularVerbsSection({
             <dl className="mt-3 grid grid-cols-1 gap-x-8 divide-y divide-border-subtle sm:grid-cols-2 md:grid-cols-3">
               {grammar.irregularParticiples.map((pp) => (
                 <div key={pp.infinitive} className="flex items-center justify-between gap-3 py-2.5">
-                  <dt className="font-serif text-base text-ink-muted">{pp.infinitive}</dt>
+                  <dt lang="fr" className="font-serif text-base text-ink-muted">{pp.infinitive}</dt>
                   <dd className="min-w-[4.5rem] text-right">
                     <RecallCell
                       cellId={`pp-${pp.infinitive}`}
@@ -123,7 +123,7 @@ export function IrregularVerbsSection({
                       onToggle={onToggleCell}
                       placeholder="Dò PP"
                     >
-                      <span className="font-serif text-base font-medium text-accent">{pp.participle}</span>
+                      <span lang="fr" className="font-serif text-base font-medium text-accent">{pp.participle}</span>
                     </RecallCell>
                   </dd>
                 </div>

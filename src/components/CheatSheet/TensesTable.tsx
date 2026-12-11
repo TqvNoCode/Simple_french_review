@@ -33,7 +33,7 @@ export function TensesTable({
             {grammar.tenses.map((row) => (
               <tr key={row.id} className="align-top">
                 <td className="py-3.5 pr-4">
-                  <div className="font-serif text-base font-medium text-ink">{row.tense}</div>
+                  <div lang="fr" className="font-serif text-base font-medium text-ink">{row.tense}</div>
                   <div className="text-xs italic text-ink-muted">{row.frenchLabel}</div>
                 </td>
                 <td className="py-3.5 pr-4">
@@ -56,7 +56,7 @@ export function TensesTable({
                     onToggle={onToggleCell}
                     placeholder="Dò dấu hiệu"
                   >
-                    <span className="font-serif italic text-ink">{row.keywords}</span>
+                    <span lang="fr" className="font-serif italic text-ink">{row.keywords}</span>
                   </RecallCell>
                 </td>
               </tr>

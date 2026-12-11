@@ -18,7 +18,7 @@ export function HighlightedSentence({
   className = 'font-serif text-lg leading-relaxed text-ink',
 }: HighlightedSentenceProps) {
   if (!highlight || keywords.length === 0) {
-    return <p className={className}>{text}</p>;
+    return <p lang="fr" className={`${className} break-words`}>{text}</p>;
   }
 
   const uniqueSorted = Array.from(new Set(keywords.filter((k) => k.trim().length > 0))).sort(
@@ -26,14 +26,14 @@ export function HighlightedSentence({
   );
 
   if (uniqueSorted.length === 0) {
-    return <p className={className}>{text}</p>;
+    return <p lang="fr" className={`${className} break-words`}>{text}</p>;
   }
 
   const pattern = new RegExp(`(${uniqueSorted.map(escapeRegExp).join('|')})`, 'gi');
   const parts = text.split(pattern);
 
   return (
-    <p className={className}>
+    <p lang="fr" className={`${className} break-words`}>
       {parts.map((part, idx) => {
         const isMatch = uniqueSorted.some((kw) => kw.toLowerCase() === part.toLowerCase());
         if (!isMatch) {

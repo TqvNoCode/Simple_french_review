@@ -73,4 +73,16 @@ describe('answerEvaluator', () => {
     expect(evaluateAnswer("n'allons pas pouvoir", q5_3).status).toBe('exact');
     expect(evaluateAnswer('ne pourrons pas', q5_3).status).toBe('exact');
   });
+
+  it('handles extreme-length, emoji, and punctuation edge cases safely', () => {
+    const q4 = getQuestionById('ex1-b4-q01')!;
+    expect(evaluateAnswer('a'.repeat(500), q4)).toEqual({ status: 'wrong' });
+    expect(evaluateAnswer('🇫🇷 achèterai 😅', q4)).toEqual({ status: 'wrong' });
+
+    const q5_1 = getQuestionById('ex1-b5-q01')!;
+    expect(
+      evaluateAnswer("Si j'ai assez d'argent l'année prochaine, j'achèterai un vélo électrique!", q5_1)
+        .status,
+    ).toBe('exact');
+  });
 });

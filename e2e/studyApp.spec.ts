@@ -16,9 +16,58 @@ test.describe('French Study App E2E & Accessibility', () => {
     await expect(page.getByText('ser-')).toBeVisible();
 
     await page.getByRole('button', { name: /Từ vựng \(48\)/ }).click();
+    // Diacritic-insensitive search ('etage' matches "l'étage")
+    await page.getByLabel('Tìm kiếm từ vựng tiếng Pháp hoặc tiếng Việt').fill('etage');
+    await expect(page.getByText("l'étage")).toBeVisible();
+
     await page.getByLabel('Tìm kiếm từ vựng tiếng Pháp hoặc tiếng Việt').fill('parapluie');
     await expect(page.getByText('un parapluie')).toBeVisible();
     await expect(page.getByText('le salon')).toHaveCount(0);
+  });
+
+  test('Hardening: Reset clears local state, Arrow keys switch WAI-ARIA tabs, and extreme inputs do not overflow', async ({
+    page,
+  }) => {
+    const consoleIssues: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' || msg.type() === 'warning') {
+        consoleIssues.push(`[${msg.type()}] ${msg.text()}`);
+      }
+    });
+    page.on('pageerror', (err) => consoleIssues.push(`[pageerror] ${err.message}`));
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+
+    // WAI-ARIA tablist ArrowRight / ArrowLeft switching + role="tabpanel"
+    const tabCheat = page.getByRole('tab', { name: /Tra cứu nhanh/ });
+    await tabCheat.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('tab', { name: /Luyện tập có hướng dẫn/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel')).toBeVisible();
+
+    // Answer Q1 correctly, then click Đặt lại -> state must reset immediately without reload
+    await page.keyboard.press('2');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('correct-banner')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Đặt lại' }).click();
+    await page.getByRole('button', { name: 'Xác nhận xóa' }).click();
+    await expect(page.getByTestId('correct-banner')).toHaveCount(0);
+    await expect(page.getByLabel('Tiến độ hoàn thành')).toContainText('0/60');
+
+    // Extreme 120-char + emoji input on Bài 3A should show wrong feedback without horizontal overflow
+    await page.getByRole('button', { name: /Bài 3A \(10\)/ }).click();
+    const conjInput = page.getByLabel('Đáp án tiếng Pháp của bạn:');
+    await conjInput.fill(`${'longuephrase'.repeat(10)} 😅`);
+    await conjInput.press('Enter');
+    await expect(page.getByTestId('guided-hint-banner')).toBeVisible();
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(false);
+    expect(consoleIssues).toEqual([]);
   });
 
   test('All 3 exercise types, keyboard shortcuts (1-4, Enter, H/Alt+H), Attempt 1 hint, Mistake Queue reload & 0 console issues', async ({

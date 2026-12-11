@@ -80,6 +80,7 @@ export function PassagePanel({
                 <button
                   key={word}
                   type="button"
+                  lang="fr"
                   disabled={!onSelectWordBankWord}
                   onClick={() => onSelectWordBankWord?.(word)}
                   className={`rounded border px-2.5 py-1 font-serif text-sm ${
@@ -96,7 +97,7 @@ export function PassagePanel({
         </div>
       )}
 
-      <div className="mt-4 space-y-3.5 font-serif text-[1.0625rem] leading-relaxed text-ink">
+      <div lang="fr" className="mt-4 space-y-3.5 font-serif text-[1.0625rem] leading-relaxed text-ink break-words">
         {paragraphs.map((p, idx) => (
           <p key={idx}>{renderParagraph(p)}</p>
         ))}

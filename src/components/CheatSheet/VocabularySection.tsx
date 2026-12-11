@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
+import { stripDiacritics } from '../../lib/answerEvaluator';
 import type { VocabCategory } from '../../types/french';
 import { RecallCell } from './RecallCell';
 
@@ -19,7 +20,7 @@ export function VocabularySection({
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = stripDiacritics(query.trim().toLowerCase());
     if (!q) return categories;
     return categories
       .map((cat) => ({
@@ -29,8 +30,8 @@ export function VocabularySection({
             ...sg,
             items: sg.items.filter(
               (item) =>
-                item.french.toLowerCase().includes(q) ||
-                item.vietnamese.toLowerCase().includes(q),
+                stripDiacritics(item.french.toLowerCase()).includes(q) ||
+                stripDiacritics(item.vietnamese.toLowerCase()).includes(q),
             ),
           }))
           .filter((sg) => sg.items.length > 0),
@@ -48,11 +49,12 @@ export function VocabularySection({
           <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-ink-muted" aria-hidden="true" />
           <input
             type="search"
+            maxLength={80}
             aria-label="Tìm kiếm từ vựng tiếng Pháp hoặc tiếng Việt"
             placeholder="Tìm từ (vd: parapluie, đường trơn)..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full rounded-md border border-border-editorial bg-surface py-1.5 pr-3 pl-9 text-sm text-ink placeholder:text-ink-muted focus:border-accent"
+            className="w-full rounded-md border border-border-editorial bg-surface py-1.5 pr-3 pl-9 text-base text-ink placeholder:text-ink-muted focus:border-accent sm:text-sm"
           />
         </div>
       </div>
@@ -77,7 +79,7 @@ export function VocabularySection({
                         key={item.id}
                         className="flex flex-col justify-between gap-1.5 py-2.5 sm:flex-row sm:items-center sm:gap-6"
                       >
-                        <span className="font-serif text-base text-ink">
+                        <span lang="fr" className="font-serif text-base text-ink break-words">
                           {item.french}
                         </span>
                         <div className="sm:min-w-[14rem] sm:text-right">

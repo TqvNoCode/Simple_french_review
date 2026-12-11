@@ -51,4 +51,53 @@ describe('storage', () => {
     expect(afterReset).toEqual(createInitialProgress());
     expect(mem.getItem(STORAGE_KEY)).toBeNull();
   });
+
+  it('handles storage errors and malformed nested entries gracefully', () => {
+    const throwingStorage = {
+      getItem: () => {
+        throw new Error('SecurityError');
+      },
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+      removeItem: () => {
+        throw new Error('SecurityError');
+      },
+    };
+
+    expect(loadProgress(throwingStorage)).toEqual(createInitialProgress());
+    expect(saveProgress(createInitialProgress(), throwingStorage)).toBe(false);
+    expect(resetProgress(throwingStorage)).toEqual(createInitialProgress());
+
+    const mem = makeMemoryStorage();
+    mem.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        solvedIds: ['ok', 123],
+        graduatedIds: 'bad',
+        mistakeQueue: {
+          valid: {
+            questionId: 'valid',
+            consecutiveCorrect: 1,
+            wrongCount: 2,
+            lastAttemptAt: '2026-12-11T10:00:00Z',
+          },
+          nanStreak: {
+            questionId: 'nanStreak',
+            consecutiveCorrect: Number.NaN,
+            wrongCount: 1,
+            lastAttemptAt: '2026-12-11T10:00:00Z',
+          },
+        },
+        userAnswers: { q1: 'sera', bad: 99 },
+      }),
+    );
+
+    const sanitized = loadProgress(mem);
+    expect(sanitized.solvedIds).toEqual([]);
+    expect(sanitized.graduatedIds).toEqual([]);
+    expect(Object.keys(sanitized.mistakeQueue)).toEqual(['valid']);
+    expect(sanitized.userAnswers).toEqual({ q1: 'sera' });
+  });
 });

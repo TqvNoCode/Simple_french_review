@@ -89,7 +89,7 @@ export function QuestionCard({
             <>
               <span aria-hidden="true">·</span>
               <span className="font-serif italic text-ink">
-                Động từ: <strong className="font-medium">{question.verbInfinitive}</strong>
+                Động từ: <strong lang="fr" className="font-medium">{question.verbInfinitive}</strong>
               </span>
             </>
           )}
@@ -137,13 +137,15 @@ export function QuestionCard({
             ref={inputRef}
             id={`answer-input-${question.id}`}
             type="text"
+            lang="fr"
+            maxLength={240}
             disabled={resolved}
             value={inputValue}
             onChange={(e) => onChangeInput(e.target.value)}
             placeholder="Nhập đáp án tiếng Pháp..."
             autoComplete="off"
             spellCheck={false}
-            className="w-full rounded-md border border-border-editorial bg-paper px-3.5 py-2.5 font-serif text-lg text-ink placeholder:text-ink-muted focus:border-accent focus:bg-surface disabled:bg-surface-muted disabled:text-ink-muted"
+            className="w-full min-w-0 rounded-md border border-border-editorial bg-paper px-3.5 py-2.5 font-serif text-lg text-ink placeholder:text-ink-muted focus:border-accent focus:bg-surface disabled:bg-surface-muted disabled:text-ink-muted"
           />
           <AccentToolbar onInsertAccent={handleInsertAccent} disabled={resolved} />
         </div>

@@ -22,7 +22,9 @@ function isValidMistakeEntry(value: unknown): value is MistakeEntry {
   return (
     typeof entry.questionId === 'string' &&
     typeof entry.consecutiveCorrect === 'number' &&
+    Number.isFinite(entry.consecutiveCorrect) &&
     typeof entry.wrongCount === 'number' &&
+    Number.isFinite(entry.wrongCount) &&
     typeof entry.lastAttemptAt === 'string'
   );
 }
@@ -66,7 +68,9 @@ function sanitizeProgress(raw: unknown): StudyProgress {
   };
 }
 
-export function loadProgress(storage: Pick<Storage, 'getItem'> | undefined = getBrowserStorage()): StudyProgress {
+export function loadProgress(
+  storage: Pick<Storage, 'getItem'> | undefined = getBrowserStorage(),
+): StudyProgress {
   if (!storage) return createInitialProgress();
   try {
     const raw = storage.getItem(STORAGE_KEY);
@@ -80,12 +84,13 @@ export function loadProgress(storage: Pick<Storage, 'getItem'> | undefined = get
 export function saveProgress(
   progress: StudyProgress,
   storage: Pick<Storage, 'setItem'> | undefined = getBrowserStorage(),
-): void {
-  if (!storage) return;
+): boolean {
+  if (!storage) return false;
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    return true;
   } catch {
-    // Ignore storage quota or private browsing write errors gracefully
+    return false;
   }
 }
 
@@ -96,7 +101,7 @@ export function resetProgress(
     try {
       storage.removeItem(STORAGE_KEY);
     } catch {
-      // Ignore storage removal errors gracefully
+      return createInitialProgress();
     }
   }
   return createInitialProgress();
@@ -104,7 +109,11 @@ export function resetProgress(
 
 function getBrowserStorage(): Storage | undefined {
   if (typeof globalThis !== 'undefined' && 'localStorage' in globalThis) {
-    return globalThis.localStorage;
+    try {
+      return globalThis.localStorage;
+    } catch {
+      return undefined;
+    }
   }
   return undefined;
 }

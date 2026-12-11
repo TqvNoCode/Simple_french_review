@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { AlertTriangle } from 'lucide-react';
 import { AppShell, type ActiveTab } from './components/AppShell';
 import { CheatSheetView } from './components/CheatSheet/CheatSheetView';
 import { MistakeQueueView } from './components/MistakeQueue/MistakeQueueView';
@@ -16,29 +17,41 @@ export default function App() {
   const [activeSetId, setActiveSetId] = useState(studySets[0].id);
   const [activeTab, setActiveTab] = useState<ActiveTab>('cheatsheet');
   const [progress, setProgress] = useState<StudyProgress>(() => loadProgress());
+  const [resetVersion, setResetVersion] = useState(0);
+  const [storageFailed, setStorageFailed] = useState(false);
 
   const activeSet = getStudySetById(activeSetId);
 
-  useEffect(() => {
-    saveProgress(progress);
-  }, [progress]);
+  const persistProgress = (next: StudyProgress) => {
+    setProgress(next);
+    setStorageFailed(!saveProgress(next));
+  };
 
   const handleCompleteGuidedQuestion = (question: StudyQuestion, attempt: AttemptState) => {
-    setProgress((prev) => recordPracticeOutcome(prev, question, attempt, 'guided').progress);
+    const result = recordPracticeOutcome(progress, question, attempt, 'guided');
+    persistProgress(result.progress);
   };
 
   const handleCompleteMistakeAttempt = (question: StudyQuestion, attempt: AttemptState): boolean => {
     const result = recordPracticeOutcome(progress, question, attempt, 'mistake-queue');
-    setProgress(result.progress);
+    persistProgress(result.progress);
     return result.graduatedNow;
   };
 
   const handleResetProgress = () => {
     setProgress(resetProgress());
+    setResetVersion((v) => v + 1);
+    setStorageFailed(false);
   };
 
-  const setQuestionIds = new Set(activeSet.questions.map((q) => q.id));
-  const solvedCount = progress.solvedIds.filter((id) => setQuestionIds.has(id)).length;
+  const setQuestionIds = useMemo(
+    () => new Set(activeSet.questions.map((q) => q.id)),
+    [activeSet.questions],
+  );
+  const solvedCount = useMemo(
+    () => progress.solvedIds.filter((id) => setQuestionIds.has(id)).length,
+    [progress.solvedIds, setQuestionIds],
+  );
   const mistakeCount = Object.keys(progress.mistakeQueue).length;
 
   return (
@@ -53,9 +66,25 @@ export default function App() {
       mistakeCount={mistakeCount}
       onResetProgress={handleResetProgress}
     >
-      {activeTab === 'cheatsheet' && <CheatSheetView studySet={activeSet} />}
+      {storageFailed && (
+        <div
+          role="alert"
+          className="mb-5 flex items-start gap-2.5 rounded-md border border-warn/35 bg-warn-soft p-3.5 text-sm text-ink"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden="true" />
+          <p>
+            Không thể ghi tiến độ vào trình duyệt (chế độ ẩn danh hoặc bộ nhớ đầy). Kết quả vẫn
+            được giữ trong phiên làm việc hiện tại.
+          </p>
+        </div>
+      )}
+
+      {activeTab === 'cheatsheet' && (
+        <CheatSheetView key={`cs-${activeSet.id}-${resetVersion}`} studySet={activeSet} />
+      )}
       {activeTab === 'practice' && (
         <PracticeView
+          key={`pr-${activeSet.id}-${resetVersion}`}
           studySet={activeSet}
           progress={progress}
           onCompleteQuestion={handleCompleteGuidedQuestion}
@@ -63,6 +92,7 @@ export default function App() {
       )}
       {activeTab === 'mistakes' && (
         <MistakeQueueView
+          key={`mq-${resetVersion}`}
           progress={progress}
           onCompleteMistakeAttempt={handleCompleteMistakeAttempt}
           onGoToPractice={() => setActiveTab('practice')}
