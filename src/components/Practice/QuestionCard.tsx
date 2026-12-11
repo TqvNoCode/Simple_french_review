@@ -96,7 +96,7 @@ export function QuestionCard({
         </button>
       </div>
 
-      <div className="mt-3">
+      <div className="mt-1.5">
         <HighlightedSentence text={question.prompt} keywords={question.signalKeywords} highlight={shouldHighlight} />
         {question.type === 'error-correction' && (
           <p className="mt-2 text-xs text-ink-muted">

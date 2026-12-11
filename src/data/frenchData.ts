@@ -72,10 +72,10 @@ export const combinedVocabulary: VocabCategory[] = studySets.flatMap((set) => se
 
 export const PRACTICE_CATEGORY_META: Array<{ id: PracticeCategoryId; label: string }> = [
   { id: 'all', label: 'Tất cả' },
+  { id: 'conjugation', label: 'Chia động từ' },
   { id: 'mcq', label: 'Trắc nghiệm' },
   { id: 'fill', label: 'Điền từ' },
   { id: 'error-correction', label: 'Tìm lỗi sai' },
-  { id: 'conjugation', label: 'Chia động từ' },
 ];
 
 const SECTION_TO_CATEGORY: Record<ExerciseSectionId, Exclude<PracticeCategoryId, 'all'>> = {

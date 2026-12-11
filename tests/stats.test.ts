@@ -17,10 +17,10 @@ describe('computeCategoryStats', () => {
     expect(stats.untouchedPct).toBe(100);
 
     expect(stats.rows.map((r) => [r.categoryId, r.total])).toEqual([
+      ['conjugation', 18],
       ['mcq', 40],
       ['fill', 30],
       ['error-correction', 5],
-      ['conjugation', 18],
     ]);
   });
 

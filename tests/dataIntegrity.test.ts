@@ -228,4 +228,17 @@ describe('study_data directory & EX1.md 100% lossless integrity', () => {
     expect(parsedDb).toHaveLength(18);
     expect(verbConjugationDb).toEqual(parsedDb);
   });
+
+  it('contains zero raw markdown syntax or tense-spoiler prefixes across all study questions', () => {
+    const forbiddenMarkdownOrSpoiler = /[*`$]|\((?:[^)]*(?:khẳng định|phủ định)[^)]*)\)/i;
+    for (const q of allQuestions) {
+      expect(q.prompt).not.toMatch(forbiddenMarkdownOrSpoiler);
+      expect(q.guidedHint).not.toMatch(/[*`$]/);
+      expect(q.sourceExplanation).not.toMatch(/[*`$]/);
+      expect(q.explanation).not.toMatch(/[*`$]/);
+      for (const opt of q.options ?? []) {
+        expect(opt.text).not.toMatch(/[*`$]/);
+      }
+    }
+  });
 });

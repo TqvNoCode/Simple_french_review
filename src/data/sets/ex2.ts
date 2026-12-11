@@ -53,7 +53,7 @@ export const ex2Set: StudySet = {
       sectionTitle: 'BÀI 1B: Trắc nghiệm mở rộng – Đa dạng 8 chủ ngữ & Thể phủ định',
       indexInSection: 1,
       type: 'mcq',
-      prompt: '*(je – phủ định – Futur simple)* Demain, je ______ pas au bureau parce que je suis malade.',
+      prompt: 'Demain, je ______ pas au bureau parce que je suis malade.',
       options: [
         { key: 'A', text: 'ne vais' },
         { key: 'B', text: "n'irai" },
@@ -75,7 +75,7 @@ export const ex2Set: StudySet = {
       sectionTitle: 'BÀI 1B: Trắc nghiệm mở rộng – Đa dạng 8 chủ ngữ & Thể phủ định',
       indexInSection: 2,
       type: 'mcq',
-      prompt: '*(tu – phủ định – Passé composé)* Tu ______ pas ______ le film hier soir ? Il était génial !',
+      prompt: 'Tu ______ pas ______ le film hier soir ? Il était génial !',
       options: [
         { key: 'A', text: "n'as / vu" },
         { key: 'B', text: 'ne vas / voir' },
@@ -97,7 +97,7 @@ export const ex2Set: StudySet = {
       sectionTitle: 'BÀI 1B: Trắc nghiệm mở rộng – Đa dạng 8 chủ ngữ & Thể phủ định',
       indexInSection: 3,
       type: 'mcq',
-      prompt: '*(il – phủ định – Futur proche)* Il est trop fatigué : il ______ sortir avec nous ce soir.',
+      prompt: 'Il est trop fatigué : il ______ sortir avec nous ce soir.',
       options: [
         { key: 'A', text: 'ne va pas' },
         { key: 'B', text: "n'ira pas" },
@@ -120,7 +120,7 @@ export const ex2Set: StudySet = {
       indexInSection: 4,
       type: 'mcq',
       prompt:
-        "*(elle – khẳng định – Passé composé)* La semaine dernière, elle ______ à Paris pour rendre visite à sa grand-mère.",
+        "La semaine dernière, elle ______ à Paris pour rendre visite à sa grand-mère.",
       options: [
         { key: 'A', text: 'a allé' },
         { key: 'B', text: 'est allé' },
@@ -144,7 +144,7 @@ export const ex2Set: StudySet = {
       sectionTitle: 'BÀI 1B: Trắc nghiệm mở rộng – Đa dạng 8 chủ ngữ & Thể phủ định',
       indexInSection: 5,
       type: 'mcq',
-      prompt: "*(nous – phủ định – Imparfait)* Avant d'avoir Internet, nous ______ pas de téléphone portable.",
+      prompt: "Avant d'avoir Internet, nous ______ pas de téléphone portable.",
       options: [
         { key: 'A', text: "n'avons eu" },
         { key: 'B', text: "n'aurons" },
@@ -168,7 +168,7 @@ export const ex2Set: StudySet = {
       indexInSection: 6,
       type: 'mcq',
       prompt:
-        "*(vous – khẳng định – Futur simple)* L'année prochaine, vous ______ certainement parler français beaucoup mieux.",
+        "L'année prochaine, vous ______ certainement parler français beaucoup mieux.",
       options: [
         { key: 'A', text: 'pourrez' },
         { key: 'B', text: 'pouvez' },
@@ -191,7 +191,7 @@ export const ex2Set: StudySet = {
       indexInSection: 7,
       type: 'mcq',
       prompt:
-        "*(ils – phủ định – Passé composé)* Hier, ils ______ pas ______ le train à temps parce qu'il y avait des embouteillages.",
+        "Hier, ils ______ pas ______ le train à temps parce qu'il y avait des embouteillages.",
       options: [
         { key: 'A', text: "n'ont / pris" },
         { key: 'B', text: 'ne sont / pris' },
@@ -216,7 +216,7 @@ export const ex2Set: StudySet = {
       indexInSection: 8,
       type: 'mcq',
       prompt:
-        '*(elles – khẳng định – Passé composé)* Mes amies sont très contentes : elles ______ en vacances en Italie hier matin.',
+        'Mes amies sont très contentes : elles ______ en vacances en Italie hier matin.',
       options: [
         { key: 'A', text: 'sont parti' },
         { key: 'B', text: 'ont parti' },
@@ -240,7 +240,7 @@ export const ex2Set: StudySet = {
       sectionTitle: 'BÀI 1B: Trắc nghiệm mở rộng – Đa dạng 8 chủ ngữ & Thể phủ định',
       indexInSection: 9,
       type: 'mcq',
-      prompt: '*(tu – khẳng định – Futur simple)* Quand tu ______ à Hanoï, tu ______ le lac Hoàn Kiếm.',
+      prompt: 'Quand tu ______ à Hanoï, tu ______ le lac Hoàn Kiếm.',
       options: [
         { key: 'A', text: 'seras / verras' },
         { key: 'B', text: 'es / verras' },
@@ -263,7 +263,7 @@ export const ex2Set: StudySet = {
       indexInSection: 10,
       type: 'mcq',
       prompt:
-        "*(vous – phủ định – Futur simple)* Si vous ne réservez pas aujourd'hui, vous ______ pas de place pour le concert.",
+        "Si vous ne réservez pas aujourd'hui, vous ______ pas de place pour le concert.",
       options: [
         { key: 'A', text: "n'avez" },
         { key: 'B', text: "n'aurez" },
@@ -287,7 +287,7 @@ export const ex2Set: StudySet = {
       indexInSection: 11,
       type: 'mcq',
       prompt:
-        '*(elles – phủ định – Imparfait)* Autrefois, elles ______ pas du tout faire du sport, mais maintenant elles courent tous les matins.',
+        'Autrefois, elles ______ pas du tout faire du sport, mais maintenant elles courent tous les matins.',
       options: [
         { key: 'A', text: "n'aimaient" },
         { key: 'B', text: "n'ont aimé" },
@@ -311,7 +311,7 @@ export const ex2Set: StudySet = {
       sectionTitle: 'BÀI 1B: Trắc nghiệm mở rộng – Đa dạng 8 chủ ngữ & Thể phủ định',
       indexInSection: 12,
       type: 'mcq',
-      prompt: '*(il – khẳng định – Futur simple)* Demain matin, il ______ partir très tôt pour ne pas rater son avion.',
+      prompt: 'Demain matin, il ______ partir très tôt pour ne pas rater son avion.',
       options: [
         { key: 'A', text: 'doit' },
         { key: 'B', text: 'devait' },
@@ -334,7 +334,7 @@ export const ex2Set: StudySet = {
       indexInSection: 13,
       type: 'mcq',
       prompt:
-        "*(nous – phủ định – Futur proche)* Nous n'avons pas assez d'argent, donc nous ______ cette voiture tout de suite.",
+        "Nous n'avons pas assez d'argent, donc nous ______ cette voiture tout de suite.",
       options: [
         { key: 'A', text: "n'allons pas acheter" },
         { key: 'B', text: "n'allons acheter pas" },
@@ -357,7 +357,7 @@ export const ex2Set: StudySet = {
       sectionTitle: 'BÀI 1B: Trắc nghiệm mở rộng – Đa dạng 8 chủ ngữ & Thể phủ định',
       indexInSection: 14,
       type: 'mcq',
-      prompt: "*(elle – phủ định – Futur simple)* Elle m'a dit qu'elle ______ pas à la fête samedi prochain.",
+      prompt: "Elle m'a dit qu'elle ______ pas à la fête samedi prochain.",
       options: [
         { key: 'A', text: 'ne vient' },
         { key: 'B', text: 'ne viendra' },
@@ -379,7 +379,7 @@ export const ex2Set: StudySet = {
       sectionTitle: 'BÀI 1B: Trắc nghiệm mở rộng – Đa dạng 8 chủ ngữ & Thể phủ định',
       indexInSection: 15,
       type: 'mcq',
-      prompt: "*(ils – khẳng định – Futur simple)* L'été prochain, ils ______ une nouvelle maison au bord de la mer.",
+      prompt: "L'été prochain, ils ______ une nouvelle maison au bord de la mer.",
       options: [
         { key: 'A', text: 'achètent' },
         { key: 'B', text: 'achetaient' },

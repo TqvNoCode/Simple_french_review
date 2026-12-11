@@ -164,18 +164,20 @@ test.describe('French Study App E2E & Accessibility', () => {
     await expect(page.getByTestId('header-achieved-count')).toHaveText('0');
     await expect(page.getByTestId('header-failed-count')).toHaveText('0');
 
-    // Verify 5 filter pills with exact counts (60 EX1 + 15 EX2 + 18 Conjugation = 93)
-    await expect(page.getByRole('button', { name: 'Tất cả (93)' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Trắc nghiệm (40)' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Điền từ (30)' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Tìm lỗi sai (5)' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Chia động từ (18)' })).toBeVisible();
+    // Verify 5 filter pills appear in exact requested order (Chia động từ before Trắc nghiệm)
+    const filterButtons = page.locator('#panel-practice > div > div').first().locator('button[aria-pressed]');
+    await expect(filterButtons).toHaveCount(5);
+    await expect(filterButtons.nth(0)).toHaveText('Tất cả (93)');
+    await expect(filterButtons.nth(1)).toHaveText('Chia động từ (18)');
+    await expect(filterButtons.nth(2)).toHaveText('Trắc nghiệm (40)');
+    await expect(filterButtons.nth(3)).toHaveText('Điền từ (30)');
+    await expect(filterButtons.nth(4)).toHaveText('Tìm lỗi sai (5)');
 
     await page.getByRole('button', { name: 'Trộn lại' }).click();
 
-    // 1. Trắc nghiệm (40): verify section title & Câu X header removed, test Attempt 1 -> Chưa đạt = 1
+    // 1. Trắc nghiệm (40): verify clean French prompts (no BÀI X, no raw markdown/spoiler), Attempt 1 -> Chưa đạt = 1
     await page.getByRole('button', { name: 'Trắc nghiệm (40)' }).click();
-    await expect(page.locator('section[aria-label^="Câu hỏi "]')).not.toContainText(/BÀI \d/);
+    await expect(page.locator('section[aria-label^="Câu hỏi "]')).not.toContainText(/BÀI \d|\*\(/);
     await page.screenshot({ path: testInfo.outputPath('verify-mcq-clean.png'), fullPage: false });
 
     const mcq1 = await findVisibleQuestion(page);
