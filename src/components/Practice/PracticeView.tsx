@@ -1,0 +1,180 @@
+import { useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { getPassageById, SECTION_META } from '../../data/frenchData';
+import {
+  createAttemptState,
+  isResolvedStatus,
+  submitAttempt,
+  toggleHint,
+  type AttemptState,
+  type StudyProgress,
+} from '../../lib/practiceEngine';
+import type { ExerciseSectionId, StudyQuestion, StudySet } from '../../types/french';
+import { PassagePanel } from './PassagePanel';
+import { QuestionCard } from './QuestionCard';
+
+interface PracticeViewProps {
+  studySet: StudySet;
+  progress: StudyProgress;
+  onCompleteQuestion: (question: StudyQuestion, attempt: AttemptState) => void;
+}
+
+export function PracticeView({ studySet, progress, onCompleteQuestion }: PracticeViewProps) {
+  const [selectedSection, setSelectedSection] = useState<ExerciseSectionId | 'all'>('all');
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [attemptsByQuestion, setAttemptsByQuestion] = useState<Record<string, AttemptState>>({});
+  const [inputsByQuestion, setInputsByQuestion] = useState<Record<string, string>>({});
+
+  const filteredQuestions = useMemo(() => {
+    if (selectedSection === 'all') return studySet.questions;
+    return studySet.questions.filter((q) => q.sectionId === selectedSection);
+  }, [selectedSection, studySet.questions]);
+
+  const safeIndex = Math.min(currentIndex, Math.max(0, filteredQuestions.length - 1));
+  const currentQuestion = filteredQuestions[safeIndex];
+  const currentAttempt = currentQuestion
+    ? attemptsByQuestion[currentQuestion.id] ?? createAttemptState()
+    : createAttemptState();
+  const currentInput = currentQuestion ? inputsByQuestion[currentQuestion.id] ?? '' : '';
+
+  const passage = getPassageById(currentQuestion?.passageId);
+
+  const filledAnswersForPassage = useMemo(() => {
+    const map: Record<number, string> = {};
+    if (!passage) return map;
+    for (const q of studySet.questions) {
+      if (q.passageId === passage.id && q.blankNumber !== undefined) {
+        const stored = progress.userAnswers[q.id];
+        if (stored) {
+          map[q.blankNumber] = stored;
+        }
+      }
+    }
+    return map;
+  }, [passage, progress.userAnswers, studySet.questions]);
+
+  const sectionCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: studySet.questions.length };
+    for (const q of studySet.questions) {
+      counts[q.sectionId] = (counts[q.sectionId] ?? 0) + 1;
+    }
+    return counts;
+  }, [studySet.questions]);
+
+  if (!currentQuestion) {
+    return null;
+  }
+
+  const handleSelectSection = (sec: ExerciseSectionId | 'all') => {
+    setSelectedSection(sec);
+    setCurrentIndex(0);
+  };
+
+  const handleChangeInput = (val: string) => {
+    setInputsByQuestion((prev) => ({ ...prev, [currentQuestion.id]: val }));
+  };
+
+  const handleSubmit = (overrideInput?: string) => {
+    const raw = overrideInput ?? currentInput;
+    const nextAttempt = submitAttempt(currentAttempt, raw, currentQuestion);
+    setAttemptsByQuestion((prev) => ({ ...prev, [currentQuestion.id]: nextAttempt }));
+    if (isResolvedStatus(nextAttempt.status)) {
+      onCompleteQuestion(currentQuestion, nextAttempt);
+    }
+  };
+
+  const handleToggleHint = () => {
+    setAttemptsByQuestion((prev) => ({
+      ...prev,
+      [currentQuestion.id]: toggleHint(currentAttempt),
+    }));
+  };
+
+  const handleNext = () => {
+    if (safeIndex < filteredQuestions.length - 1) {
+      setCurrentIndex(safeIndex + 1);
+    } else {
+      setCurrentIndex(0);
+    }
+  };
+
+  const handlePrev = () => {
+    if (safeIndex > 0) {
+      setCurrentIndex(safeIndex - 1);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="rounded-lg border border-border-editorial bg-surface p-4">
+        <div className="flex flex-wrap gap-2">
+          {SECTION_META.map((sec) => (
+            <button
+              key={sec.id}
+              type="button"
+              onClick={() => handleSelectSection(sec.id)}
+              aria-pressed={selectedSection === sec.id}
+              className={`rounded-md border px-3 py-1.5 text-sm font-medium transition-colors ${
+                selectedSection === sec.id
+                  ? 'border-ink bg-ink text-surface'
+                  : 'border-border-editorial bg-paper text-ink-muted hover:text-ink'
+              }`}
+            >
+              {sec.shortLabel} ({sectionCounts[sec.id] ?? 0})
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-border-editorial pt-3">
+          <p className="font-mono text-xs text-ink-muted">
+            Tiến trình mục này: <strong className="text-ink">{safeIndex + 1}</strong> / {filteredQuestions.length}
+          </p>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={safeIndex === 0}
+              onClick={handlePrev}
+              className="inline-flex items-center gap-1 rounded border border-border-editorial bg-paper px-2.5 py-1 text-xs font-medium text-ink hover:border-ink disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              Trước
+            </button>
+            <button
+              type="button"
+              onClick={handleNext}
+              className="inline-flex items-center gap-1 rounded border border-border-editorial bg-paper px-2.5 py-1 text-xs font-medium text-ink hover:border-ink"
+            >
+              Tiếp
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {passage && (
+        <PassagePanel
+          passage={passage}
+          activeBlankNumber={currentQuestion.blankNumber}
+          filledAnswers={filledAnswersForPassage}
+          onSelectWordBankWord={
+            passage.wordBank && !isResolvedStatus(currentAttempt.status)
+              ? handleChangeInput
+              : undefined
+          }
+        />
+      )}
+
+      <QuestionCard
+        question={currentQuestion}
+        attempt={currentAttempt}
+        inputValue={currentInput}
+        onChangeInput={handleChangeInput}
+        onSubmit={handleSubmit}
+        onToggleHint={handleToggleHint}
+        onNext={handleNext}
+        nextLabel={safeIndex < filteredQuestions.length - 1 ? 'Câu tiếp theo' : 'Quay lại câu đầu'}
+      />
+    </div>
+  );
+}
