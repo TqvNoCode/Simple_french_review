@@ -43,7 +43,7 @@ export function HighlightedSentence({
           <mark
             key={idx}
             data-testid="signal-highlight"
-            className="rounded-xs border-b-2 border-warn bg-warn-soft px-0.5 font-semibold text-ink"
+            className="border-b-2 border-warn bg-warn-soft px-0.5 font-semibold text-ink"
           >
             {part}
           </mark>
