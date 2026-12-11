@@ -99,7 +99,7 @@ export function QuestionCard({
           type="button"
           onClick={onToggleHint}
           aria-pressed={attempt.showHint}
-          className={`inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs font-medium ${
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium sm:min-h-8 sm:px-2 sm:py-1 ${
             attempt.showHint
               ? 'bg-accent-soft text-accent'
               : 'text-ink-muted hover:text-ink'
@@ -155,20 +155,20 @@ export function QuestionCard({
         <QuestionFeedback question={question} attempt={attempt} />
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
-        <p className="font-mono text-xs text-ink-muted">
+      <div className="mt-5 flex flex-col gap-3 border-t border-border-subtle pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <p className="hidden font-mono text-xs text-ink-muted sm:block">
           {question.type === 'mcq'
             ? 'Phím tắt: 1–4 chọn · Enter kiểm tra / câu tiếp · H gợi ý'
             : 'Phím tắt: Enter kiểm tra / câu tiếp · Alt+H gợi ý'}
         </p>
 
-        <div className="flex items-center gap-2">
+        <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
           {!resolved ? (
             <button
               type="button"
               disabled={!inputValue.trim()}
               onClick={() => onSubmit()}
-              className="inline-flex items-center gap-1.5 rounded-md border border-accent bg-accent px-4 py-2 text-sm font-medium text-surface hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md border border-accent bg-accent px-4 py-2 text-sm font-medium text-surface hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-10 sm:w-auto"
             >
               <Check className="h-4 w-4" aria-hidden="true" />
               Kiểm tra
@@ -177,7 +177,7 @@ export function QuestionCard({
             <button
               type="button"
               onClick={onNext}
-              className="inline-flex items-center gap-1.5 rounded-md border border-accent bg-accent px-4 py-2 text-sm font-medium text-surface hover:opacity-95"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md border border-accent bg-accent px-4 py-2 text-sm font-medium text-surface hover:opacity-95 sm:min-h-10 sm:w-auto"
             >
               {nextLabel}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

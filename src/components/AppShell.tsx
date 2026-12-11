@@ -92,7 +92,7 @@ export function AppShell({
                   aria-label="Chọn bộ đề ôn tập"
                   value={activeSetId}
                   onChange={(e) => onSelectSet(e.target.value)}
-                  className="rounded border border-border-editorial bg-paper px-2 py-1 text-sm font-medium text-ink focus:border-accent"
+                  className="min-h-11 rounded border border-border-editorial bg-paper px-2.5 py-1.5 text-base font-medium text-ink focus:border-accent sm:min-h-8 sm:py-1 sm:text-sm"
                 >
                   {studySets.map((set) => (
                     <option key={set.id} value={set.id}>
@@ -118,14 +118,14 @@ export function AppShell({
                   <button
                     type="button"
                     onClick={handleResetClick}
-                    className="rounded border border-danger bg-danger px-2.5 py-1 text-xs font-medium text-surface hover:opacity-90"
+                    className="min-h-11 rounded border border-danger bg-danger px-3 py-1.5 text-xs font-medium text-surface hover:opacity-90 sm:min-h-8 sm:px-2.5 sm:py-1"
                   >
                     Xác nhận xóa
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmReset(false)}
-                    className="px-2 py-1 text-xs font-medium text-ink-muted hover:text-ink"
+                    className="min-h-11 px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink sm:min-h-8 sm:px-2 sm:py-1"
                   >
                     Hủy
                   </button>
@@ -134,7 +134,7 @@ export function AppShell({
                 <button
                   type="button"
                   onClick={handleResetClick}
-                  className="inline-flex items-center gap-1 py-1 text-xs font-medium text-ink-muted hover:text-ink"
+                  className="inline-flex min-h-11 items-center gap-1 px-2 py-1.5 text-xs font-medium text-ink-muted hover:text-ink sm:min-h-8 sm:px-1 sm:py-1"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   Đặt lại
@@ -143,11 +143,11 @@ export function AppShell({
             </div>
           </div>
 
-          <nav aria-label="Chế độ học" className="mt-5">
+          <nav aria-label="Chế độ học" className="mt-4 sm:mt-5">
             <div
               role="tablist"
               onKeyDown={handleTabListKeyDown}
-              className="flex flex-wrap gap-6 border-t border-border-subtle pt-3"
+              className="flex flex-nowrap gap-5 overflow-x-auto border-t border-border-subtle pt-2 sm:gap-6 sm:overflow-visible sm:pt-3"
             >
               <button
                 ref={(el) => {
@@ -160,7 +160,7 @@ export function AppShell({
                 aria-selected={activeTab === 'cheatsheet'}
                 tabIndex={activeTab === 'cheatsheet' ? 0 : -1}
                 onClick={() => onSelectTab('cheatsheet')}
-                className={`-mb-px inline-flex items-center gap-2 border-b-2 pb-3 text-sm ${
+                className={`-mb-px inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 pb-2.5 text-sm sm:min-h-0 sm:pb-3 ${
                   activeTab === 'cheatsheet'
                     ? 'border-accent font-medium text-ink'
                     : 'border-transparent text-ink-muted hover:text-ink'
@@ -181,7 +181,7 @@ export function AppShell({
                 aria-selected={activeTab === 'practice'}
                 tabIndex={activeTab === 'practice' ? 0 : -1}
                 onClick={() => onSelectTab('practice')}
-                className={`-mb-px inline-flex items-center gap-2 border-b-2 pb-3 text-sm ${
+                className={`-mb-px inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 pb-2.5 text-sm sm:min-h-0 sm:pb-3 ${
                   activeTab === 'practice'
                     ? 'border-accent font-medium text-ink'
                     : 'border-transparent text-ink-muted hover:text-ink'
@@ -202,7 +202,7 @@ export function AppShell({
                 aria-selected={activeTab === 'mistakes'}
                 tabIndex={activeTab === 'mistakes' ? 0 : -1}
                 onClick={() => onSelectTab('mistakes')}
-                className={`-mb-px inline-flex items-center gap-2 border-b-2 pb-3 text-sm ${
+                className={`-mb-px inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 pb-2.5 text-sm sm:min-h-0 sm:pb-3 ${
                   activeTab === 'mistakes'
                     ? 'border-accent font-medium text-ink'
                     : 'border-transparent text-ink-muted hover:text-ink'

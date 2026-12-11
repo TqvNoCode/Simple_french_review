@@ -23,9 +23,9 @@ export function IrregularVerbsSection({
         <p className="mt-2 text-sm leading-relaxed text-ink-muted">
           <strong className="font-medium text-ink">Quy tắc chung:</strong> {grammar.futurGeneralRule}
         </p>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[540px] border-collapse text-left text-sm">
-            <thead>
+        <div className="mt-4">
+          <table className="block w-full text-left text-sm md:table md:border-collapse">
+            <thead className="hidden md:table-header-group">
               <tr className="border-b border-border-editorial text-xs font-medium text-ink-muted">
                 <th className="py-2.5 pr-4">Nguyên mẫu</th>
                 <th className="py-2.5 pr-4">Gốc Futur simple</th>
@@ -33,14 +33,16 @@ export function IrregularVerbsSection({
                 <th className="py-2.5">Nghĩa</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-subtle">
+            <tbody className="block divide-y divide-border-subtle md:table-row-group">
               {grammar.futurIrregulars.map((verb) => (
-                <tr key={verb.infinitive} className="align-middle">
-                  <td className="py-2.5 pr-4">
+                <tr key={verb.infinitive} className="block py-3.5 first:pt-1 last:pb-0 md:table-row md:py-0 md:align-middle">
+                  <td className="block py-1 md:table-cell md:py-2.5 md:pr-4">
                     <span lang="fr" className="font-serif text-base font-medium text-ink">{verb.infinitive}</span>
                     {verb.note && <span className="ml-1.5 text-xs italic text-ink-muted">({verb.note})</span>}
+                    <span className="ml-2 text-xs text-ink-muted md:hidden">— {verb.meaning}</span>
                   </td>
-                  <td className="py-2.5 pr-4">
+                  <td className="block py-1 md:table-cell md:py-2.5 md:pr-4">
+                    <span className="mb-1 block text-xs text-ink-muted md:hidden">Gốc Futur simple</span>
                     <RecallCell
                       cellId={`futur-stem-${verb.infinitive}`}
                       activeRecall={activeRecall}
@@ -51,7 +53,8 @@ export function IrregularVerbsSection({
                       <code lang="fr" className="font-mono text-sm font-medium text-accent">{verb.stem}</code>
                     </RecallCell>
                   </td>
-                  <td className="py-2.5 pr-4">
+                  <td className="block py-1 md:table-cell md:py-2.5 md:pr-4">
+                    <span className="mb-1 block text-xs text-ink-muted md:hidden">Ví dụ (ngôi je / il)</span>
                     <RecallCell
                       cellId={`futur-ex-${verb.infinitive}`}
                       activeRecall={activeRecall}
@@ -62,7 +65,7 @@ export function IrregularVerbsSection({
                       <span lang="fr" className="font-serif text-ink">{verb.examples}</span>
                     </RecallCell>
                   </td>
-                  <td className="py-2.5 text-ink-muted">{verb.meaning}</td>
+                  <td className="hidden py-2.5 text-ink-muted md:table-cell">{verb.meaning}</td>
                 </tr>
               ))}
             </tbody>

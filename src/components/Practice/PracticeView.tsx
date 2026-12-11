@@ -107,14 +107,14 @@ export function PracticeView({ studySet, progress, onCompleteQuestion }: Practic
   return (
     <div className="space-y-5">
       <div className="space-y-3 border-b border-border-editorial pb-3.5">
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           {SECTION_META.map((sec) => (
             <button
               key={sec.id}
               type="button"
               onClick={() => handleSelectSection(sec.id)}
               aria-pressed={selectedSection === sec.id}
-              className={`rounded-md border px-2.5 py-1.5 text-sm ${
+              className={`min-h-11 shrink-0 rounded-md border px-3 py-1.5 text-sm sm:min-h-9 sm:px-2.5 ${
                 selectedSection === sec.id
                   ? 'border-border-editorial bg-surface font-medium text-ink'
                   : 'border-transparent text-ink-muted hover:text-ink'
@@ -130,12 +130,12 @@ export function PracticeView({ studySet, progress, onCompleteQuestion }: Practic
             Tiến trình mục này: <strong className="font-medium text-ink">{safeIndex + 1}</strong> / {filteredQuestions.length}
           </p>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               disabled={safeIndex === 0}
               onClick={handlePrev}
-              className="inline-flex items-center gap-1 py-1 text-xs font-medium text-ink-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex min-h-11 items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-8 sm:px-1.5 sm:py-1"
             >
               <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Trước
@@ -143,7 +143,7 @@ export function PracticeView({ studySet, progress, onCompleteQuestion }: Practic
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-1 py-1 text-xs font-medium text-ink-muted hover:text-ink"
+              className="inline-flex min-h-11 items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink sm:min-h-8 sm:px-1.5 sm:py-1"
             >
               Tiếp
               <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -213,7 +213,24 @@ test.describe('French Study App E2E & Accessibility', () => {
     }
 
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('tab', { name: /Tra cứu nhanh/ }).click();
+    const axeMobileCheat = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(axeMobileCheat.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
+    await page.screenshot({ path: testInfo.outputPath('verify-cheatsheet-mobile-390.png'), fullPage: false });
+
     await page.getByRole('tab', { name: /Luyện tập có hướng dẫn/ }).click();
+    await page.getByRole('button', { name: /Bài 4 \(10\)/ }).click();
+    const axeMobilePractice = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(axeMobilePractice.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
+
+    // Verify >= 44px mobile touch target height on accent key, primary CTA, and main tab
+    const accentBox = await page.getByRole('button', { name: 'Chèn ký tự è' }).boundingBox();
+    const checkBox = await page.getByRole('button', { name: 'Kiểm tra' }).boundingBox();
+    const tabBox = await page.getByRole('tab', { name: /Luyện tập có hướng dẫn/ }).boundingBox();
+    expect(accentBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+    expect(checkBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+    expect(tabBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+
     await page.screenshot({ path: testInfo.outputPath('verify-mobile-390.png'), fullPage: false });
 
     expect(consoleIssues).toEqual([]);

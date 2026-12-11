@@ -82,15 +82,15 @@ export function CheatSheetView({ studySet }: CheatSheetViewProps) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 border-b border-border-editorial pb-3.5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-1.5">
+      <div className="print-hide flex flex-col gap-3 border-b border-border-editorial pb-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           {subTabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setSection(tab.id)}
               aria-pressed={section === tab.id}
-              className={`rounded-md border px-3 py-1.5 text-sm ${
+              className={`min-h-11 shrink-0 rounded-md border px-3 py-1.5 text-sm sm:min-h-9 ${
                 section === tab.id
                   ? 'border-border-editorial bg-surface font-medium text-ink'
                   : 'border-transparent text-ink-muted hover:text-ink'
@@ -106,7 +106,7 @@ export function CheatSheetView({ studySet }: CheatSheetViewProps) {
             type="button"
             onClick={handleToggleRecallMode}
             aria-pressed={activeRecall}
-            className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium ${
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium sm:min-h-9 ${
               activeRecall
                 ? 'border-accent bg-accent-soft text-accent'
                 : 'border-border-editorial bg-surface text-ink-muted hover:border-ink-muted hover:text-ink'
@@ -121,14 +121,14 @@ export function CheatSheetView({ studySet }: CheatSheetViewProps) {
               <button
                 type="button"
                 onClick={() => setRevealedKeys(new Set(allCellIds))}
-                className="px-2 py-1 text-xs font-medium text-ink-muted hover:text-ink"
+                className="min-h-11 px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink sm:min-h-8 sm:px-2 sm:py-1"
               >
                 Hiện tất cả
               </button>
               <button
                 type="button"
                 onClick={() => setRevealedKeys(new Set())}
-                className="px-2 py-1 text-xs font-medium text-ink-muted hover:text-ink"
+                className="min-h-11 px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink sm:min-h-8 sm:px-2 sm:py-1"
               >
                 Ẩn tất cả
               </button>
