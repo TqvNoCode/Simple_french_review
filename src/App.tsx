@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { AppShell, type ActiveTab } from './components/AppShell';
 import { CheatSheetView } from './components/CheatSheet/CheatSheetView';
@@ -18,6 +18,7 @@ import {
   type AttemptState,
   type StudyProgress,
 } from './lib/practiceEngine';
+import { startPresenceHeartbeat } from './lib/presencePing';
 import { shuffleArray } from './lib/shuffle';
 import { loadProgress, resetProgress, saveProgress } from './lib/storage';
 import type { StudyQuestion } from './types/french';
@@ -37,6 +38,8 @@ export default function App() {
   );
   const [resetVersion, setResetVersion] = useState(0);
   const [storageFailed, setStorageFailed] = useState(false);
+
+  useEffect(() => startPresenceHeartbeat(import.meta.env.VITE_PRESENCE_ENDPOINT), []);
 
   const persistProgress = (next: StudyProgress) => {
     setProgress(next);

@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check:task
+        env:
+          VITE_PRESENCE_ENDPOINT: ${{ vars.VITE_PRESENCE_ENDPOINT }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
