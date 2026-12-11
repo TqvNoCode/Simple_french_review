@@ -1,3 +1,4 @@
+import { resolveConjugationQuestionById } from '../lib/conjugationEngine';
 import type {
   ExerciseSectionId,
   GrammarReference,
@@ -74,6 +75,7 @@ export const PRACTICE_CATEGORY_META: Array<{ id: PracticeCategoryId; label: stri
   { id: 'mcq', label: 'Trắc nghiệm' },
   { id: 'fill', label: 'Điền từ' },
   { id: 'error-correction', label: 'Tìm lỗi sai' },
+  { id: 'conjugation', label: 'Chia động từ' },
 ];
 
 const SECTION_TO_CATEGORY: Record<ExerciseSectionId, Exclude<PracticeCategoryId, 'all'>> = {
@@ -83,6 +85,7 @@ const SECTION_TO_CATEGORY: Record<ExerciseSectionId, Exclude<PracticeCategoryId,
   b3b: 'fill',
   b4: 'fill',
   b5: 'error-correction',
+  conj: 'conjugation',
 };
 
 export function getPracticeCategory(
@@ -101,5 +104,8 @@ export function getPassageById(passageId?: string): PassageData | undefined {
 }
 
 export function getQuestionById(questionId: string): StudyQuestion | undefined {
-  return allQuestions.find((q) => q.id === questionId);
+  return (
+    allQuestions.find((q) => q.id === questionId) ??
+    resolveConjugationQuestionById(questionId, verbConjugationDb)
+  );
 }

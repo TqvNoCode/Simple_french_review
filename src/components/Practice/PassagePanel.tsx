@@ -62,20 +62,16 @@ export function PassagePanel({
 
   return (
     <aside
-      aria-label={passage.title}
+      aria-label={passage.subtitle}
       className="rounded-lg border border-border-editorial bg-surface p-5 sm:p-6"
     >
       <div className="border-b border-border-subtle pb-3">
-        <h2 className="font-serif text-lg font-medium text-ink">{passage.title}</h2>
-        <p className="mt-0.5 text-xs text-ink-muted">{passage.subtitle}</p>
+        <p className="text-xs text-ink-muted">{passage.subtitle}</p>
       </div>
 
       {passage.wordBank && (
         <div className="mt-3.5 border-b border-border-subtle pb-3.5">
-          <p className="text-xs text-ink-muted">
-            Kho từ cho sẵn (bấm để điền nhanh, mỗi từ dùng 1 lần):
-          </p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          <div role="group" aria-label="Kho từ cho sẵn" className="flex flex-wrap gap-1.5">
             {passage.wordBank.map((word) => {
               const isUsed = usedWords.has(word.toLowerCase());
               return (

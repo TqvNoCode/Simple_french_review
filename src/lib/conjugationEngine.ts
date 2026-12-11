@@ -13,6 +13,7 @@ export interface ConjugationPromptSpec {
   subject: FrenchSubject;
   tense: ConjugationTenseKey;
   polarity: PolarityMode;
+  indexInSection?: number;
 }
 
 export interface ConjugationCombination {
@@ -131,15 +132,13 @@ function buildGuidedHint(spec: ConjugationPromptSpec): string {
 
 /**
  * Builds a complete StudyQuestion for a single conjugation drill card so it
- * seamlessly reuses evaluateAnswer, submitAttempt, and QuestionFeedback.
+ * seamlessly reuses PracticeView, QuestionCard, MistakeQueueView, and StatsView.
  */
 export function buildConjugationDrillQuestion(spec: ConjugationPromptSpec): StudyQuestion {
-  const { verb, subject, tense, polarity } = spec;
+  const { verb, subject, tense, polarity, indexInSection = 1 } = spec;
   const baseAffirmative = verb.conjugations[tense][subject];
   if (!baseAffirmative) {
-    throw new Error(
-      `Missing conjugation for ${verb.infinitive} (${tense}, ${subject})`
-    );
+    throw new Error(`Missing conjugation for ${verb.infinitive} (${tense}, ${subject})`);
   }
 
   const variants = getAgreementVariants(baseAffirmative, subject, verb, tense);
@@ -156,8 +155,9 @@ export function buildConjugationDrillQuestion(spec: ConjugationPromptSpec): Stud
   const canonicalVerbOnly = verbForms[0];
   const acceptedAnswers = Array.from(new Set([...fullForms, ...verbForms]));
 
-  const polarityLabel = polarity === 'negative' ? 'Phủ định' : 'Khẳng định';
   const tenseLabel = CONJUGATION_TENSE_LABELS[tense];
+  const verbDisplay =
+    polarity === 'negative' ? `ne ${verb.infinitive} pas` : verb.infinitive;
   const negationTip =
     polarity === 'negative'
       ? " (nhớ kẹp ne/n' ... pas quanh động từ chia đầu tiên)"
@@ -166,19 +166,103 @@ export function buildConjugationDrillQuestion(spec: ConjugationPromptSpec): Stud
   return {
     id: `conj-${verb.infinitive}-${tense}-${subject}-${polarity}`,
     setId: 'ex2',
-    sectionId: 'b1',
-    sectionTitle: `Chia động từ — ${tenseLabel}`,
-    indexInSection: 1,
+    sectionId: 'conj',
+    sectionTitle: 'Chia động từ',
+    indexInSection,
     type: 'conjugation',
-    prompt: `${subject} + ${verb.infinitive} (${tenseLabel} • ${polarityLabel})`,
-    verbInfinitive: verb.infinitive,
+    prompt: `[${tenseLabel}] ${subject} ______ (${verbDisplay})`,
+    verbInfinitive: verbDisplay,
     correctAnswer: canonicalFull,
     acceptedAnswers,
-    signalKeywords: [tenseLabel, polarityLabel],
+    signalKeywords: [tenseLabel, verbDisplay],
     guidedHint: buildGuidedHint(spec),
     sourceExplanation: `${canonicalFull} (hoặc ${canonicalVerbOnly}) — ${verb.note}`,
     explanation: `${canonicalFull}${negationTip}. ${verb.note}`,
   };
+}
+
+/**
+ * Parses a persisted `conj-<infinitive>-<tense>-<subject>-<polarity>` ID back into
+ * its structured ConjugationPromptSpec if valid.
+ */
+export function parseConjugationQuestionId(
+  questionId: string,
+  verbs: readonly VerbConjugationEntry[]
+): ConjugationPromptSpec | undefined {
+  if (!questionId.startsWith('conj-')) return undefined;
+  const parts = questionId.slice(5).split('-');
+  if (parts.length < 4) return undefined;
+
+  const polarityRaw = parts[parts.length - 1];
+  const subjectRaw = parts[parts.length - 2];
+  const tenseRaw = parts[parts.length - 3];
+  const infinitive = parts.slice(0, parts.length - 3).join('-');
+
+  if (polarityRaw !== 'affirmative' && polarityRaw !== 'negative') return undefined;
+  if (!CONJUGATION_TENSES.includes(tenseRaw as ConjugationTenseKey)) return undefined;
+  if (!FRENCH_SUBJECTS.includes(subjectRaw as FrenchSubject)) return undefined;
+
+  const verb = verbs.find((v) => v.infinitive === infinitive);
+  if (!verb) return undefined;
+
+  const tense = tenseRaw as ConjugationTenseKey;
+  const subject = subjectRaw as FrenchSubject;
+  if (!verb.conjugations[tense][subject]) return undefined;
+
+  return { verb, subject, tense, polarity: polarityRaw };
+}
+
+/**
+ * Reconstructs a StudyQuestion from a persisted conjugation ID so MistakeQueue
+ * and solved stats work seamlessly after page reload.
+ */
+export function resolveConjugationQuestionById(
+  questionId: string,
+  verbs: readonly VerbConjugationEntry[]
+): StudyQuestion | undefined {
+  const spec = parseConjugationQuestionId(questionId, verbs);
+  if (!spec) return undefined;
+  return buildConjugationDrillQuestion(spec);
+}
+
+/**
+ * Generates 18 conjugation StudyQuestions (one per verb) with machine-selected random
+ * tense, valid subject, and affirmative/negative polarity. Pinned IDs preserve exact
+ * in-progress specs across reloads.
+ */
+export function generateRandomConjugationSet(
+  verbs: readonly VerbConjugationEntry[],
+  rng: () => number = Math.random,
+  pinnedQuestionIds: readonly string[] = []
+): StudyQuestion[] {
+  const pinnedByInfinitive = new Map<string, ConjugationPromptSpec>();
+  for (const id of pinnedQuestionIds) {
+    const parsed = parseConjugationQuestionId(id, verbs);
+    if (parsed && !pinnedByInfinitive.has(parsed.verb.infinitive)) {
+      pinnedByInfinitive.set(parsed.verb.infinitive, parsed);
+    }
+  }
+
+  return verbs.map((verb, idx) => {
+    const pinned = pinnedByInfinitive.get(verb.infinitive);
+    if (pinned) {
+      return buildConjugationDrillQuestion({ ...pinned, indexInSection: idx + 1 });
+    }
+
+    const tense = CONJUGATION_TENSES[Math.floor(rng() * CONJUGATION_TENSES.length)] ?? 'futur_simple';
+    const availableSubjects = FRENCH_SUBJECTS.filter((s) => Boolean(verb.conjugations[tense][s]));
+    const subject =
+      availableSubjects[Math.floor(rng() * availableSubjects.length)] ?? availableSubjects[0] ?? 'il';
+    const polarity: PolarityMode = rng() < 0.5 ? 'affirmative' : 'negative';
+
+    return buildConjugationDrillQuestion({
+      verb,
+      subject,
+      tense,
+      polarity,
+      indexInSection: idx + 1,
+    });
+  });
 }
 
 /**

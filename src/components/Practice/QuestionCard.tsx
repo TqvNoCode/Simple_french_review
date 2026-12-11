@@ -80,21 +80,7 @@ export function QuestionCard({
       aria-label={`Câu hỏi ${question.indexInSection}`}
       className="rounded-lg border border-border-editorial bg-surface p-5 sm:p-6"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-          <span className="font-medium text-ink-muted">{question.sectionTitle}</span>
-          <span aria-hidden="true">·</span>
-          <span className="font-mono tabular-nums text-ink">Câu {question.indexInSection}</span>
-          {question.verbInfinitive && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span className="font-serif italic text-ink">
-                Động từ: <strong lang="fr" className="font-medium">{question.verbInfinitive}</strong>
-              </span>
-            </>
-          )}
-        </div>
-
+      <div className="flex justify-end">
         <button
           type="button"
           onClick={onToggleHint}
@@ -110,7 +96,7 @@ export function QuestionCard({
         </button>
       </div>
 
-      <div className="mt-5">
+      <div className="mt-3">
         <HighlightedSentence text={question.prompt} keywords={question.signalKeywords} highlight={shouldHighlight} />
         {question.type === 'error-correction' && (
           <p className="mt-2 text-xs text-ink-muted">

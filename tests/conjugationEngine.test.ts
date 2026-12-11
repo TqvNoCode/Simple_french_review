@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { verbConjugationDb } from '../src/data/frenchData';
+import { getQuestionById, verbConjugationDb } from '../src/data/frenchData';
+import { evaluateAnswer } from '../src/lib/answerEvaluator';
 import {
   buildConjugationDrillQuestion,
   buildConjugationPool,
   buildNegativeVerbForm,
   formatAffirmativeWithSubject,
+  generateRandomConjugationSet,
+  parseConjugationQuestionId,
+  resolveConjugationQuestionById,
   startsWithVowelOrMuteH,
 } from '../src/lib/conjugationEngine';
-import { evaluateAnswer } from '../src/lib/answerEvaluator';
 
 describe('conjugationEngine', () => {
   it('detects vowel and mute h for elision', () => {
@@ -36,19 +39,72 @@ describe('conjugationEngine', () => {
     expect(buildNegativeVerbForm('a fallu')).toBe("n'a pas fallu");
   });
 
-  it('builds conjugation drill questions supporting both full and verb-only answers', () => {
+  it('formats unified PracticeView prompts with ne <verb> pas for negative and supports full or verb-only answers', () => {
     const aller = verbConjugationDb.find((v) => v.infinitive === 'aller')!;
-    const q = buildConjugationDrillQuestion({
+    const negQ = buildConjugationDrillQuestion({
       verb: aller,
       subject: 'je',
       tense: 'futur_simple',
       polarity: 'negative',
+      indexInSection: 3,
     });
 
-    expect(q.correctAnswer).toBe("je n'irai pas");
-    expect(evaluateAnswer("je n'irai pas", q).status).toBe('exact');
-    expect(evaluateAnswer("n'irai pas", q).status).toBe('exact');
-    expect(evaluateAnswer('je ne vais pas', q).status).toBe('wrong');
+    expect(negQ.sectionId).toBe('conj');
+    expect(negQ.prompt).toBe('[Futur simple] je ______ (ne aller pas)');
+    expect(negQ.verbInfinitive).toBe('ne aller pas');
+    expect(negQ.indexInSection).toBe(3);
+    expect(negQ.correctAnswer).toBe("je n'irai pas");
+    expect(evaluateAnswer("je n'irai pas", negQ).status).toBe('exact');
+    expect(evaluateAnswer("n'irai pas", negQ).status).toBe('exact');
+    expect(evaluateAnswer('je ne vais pas', negQ).status).toBe('wrong');
+
+    const voir = verbConjugationDb.find((v) => v.infinitive === 'voir')!;
+    const affQ = buildConjugationDrillQuestion({
+      verb: voir,
+      subject: 'elle',
+      tense: 'imparfait',
+      polarity: 'affirmative',
+    });
+    expect(affQ.prompt).toBe('[Imparfait] elle ______ (voir)');
+    expect(affQ.correctAnswer).toBe('elle voyait');
+  });
+
+  it('reconstructs persisted conjugation IDs via resolveConjugationQuestionById and getQuestionById', () => {
+    const id = 'conj-aller-futur_simple-je-negative';
+    const spec = parseConjugationQuestionId(id, verbConjugationDb);
+    expect(spec?.verb.infinitive).toBe('aller');
+    expect(spec?.tense).toBe('futur_simple');
+    expect(spec?.subject).toBe('je');
+    expect(spec?.polarity).toBe('negative');
+
+    const resolved = resolveConjugationQuestionById(id, verbConjugationDb);
+    expect(resolved?.correctAnswer).toBe("je n'irai pas");
+    expect(resolved?.prompt).toBe('[Futur simple] je ______ (ne aller pas)');
+    expect(getQuestionById(id)?.correctAnswer).toBe("je n'irai pas");
+
+    expect(parseConjugationQuestionId('ex1-b1-q01', verbConjugationDb)).toBeUndefined();
+    expect(parseConjugationQuestionId('conj-unknown-futur_simple-je-affirmative', verbConjugationDb)).toBeUndefined();
+    expect(parseConjugationQuestionId('conj-falloir-futur_simple-nous-affirmative', verbConjugationDb)).toBeUndefined();
+  });
+
+  it('generates 18 machine-chosen random conjugation questions with pinned IDs and impersonal il constraint', () => {
+    let seed = 7;
+    const rng = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+
+    const pinnedId = 'conj-être-passe_compose-nous-negative';
+    const generated = generateRandomConjugationSet(verbConjugationDb, rng, [pinnedId, 'ex1-b1-q01']);
+    expect(generated).toHaveLength(18);
+    expect(generated.every((q) => q.sectionId === 'conj' && q.type === 'conjugation')).toBe(true);
+    expect(generated[0].id).toBe(pinnedId);
+    expect(generated[0].prompt).toBe('[Passé composé] nous ______ (ne être pas)');
+
+    const falloirQ = generated.find((q) => q.verbInfinitive?.includes('falloir'));
+    const pleuvoirQ = generated.find((q) => q.verbInfinitive?.includes('pleuvoir'));
+    expect(falloirQ?.prompt).toContain('] il ______');
+    expect(pleuvoirQ?.prompt).toContain('] il ______');
   });
 
   it('accepts feminine/plural agreement variants for être verbs and catches missing accents', () => {
@@ -84,8 +140,6 @@ describe('conjugationEngine', () => {
 
   it('respects impersonal verbs having only il subject in the pool', () => {
     const fullPool = buildConjugationPool(verbConjugationDb, 'all', 'all');
-    // 16 personal verbs * 8 subjects * 4 tenses * 2 polarities = 1024
-    // 2 impersonal verbs * 1 subject * 4 tenses * 2 polarities = 16
     expect(fullPool).toHaveLength(1040);
 
     const falloirItems = fullPool.filter((item) => item.verb.infinitive === 'falloir');

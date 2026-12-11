@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { AppShell, type ActiveTab } from './components/AppShell';
 import { CheatSheetView } from './components/CheatSheet/CheatSheetView';
-import { ConjugationDrillView } from './components/Conjugation/ConjugationDrillView';
 import { MistakeQueueView } from './components/MistakeQueue/MistakeQueueView';
 import { PracticeView } from './components/Practice/PracticeView';
 import { StatsView } from './components/Stats/StatsView';
@@ -10,19 +9,32 @@ import {
   allQuestions,
   combinedGrammar,
   combinedVocabulary,
+  getQuestionById,
   verbConjugationDb,
 } from './data/frenchData';
+import { generateRandomConjugationSet } from './lib/conjugationEngine';
 import {
   recordPracticeOutcome,
   type AttemptState,
   type StudyProgress,
 } from './lib/practiceEngine';
+import { shuffleArray } from './lib/shuffle';
 import { loadProgress, resetProgress, saveProgress } from './lib/storage';
 import type { StudyQuestion } from './types/french';
+
+function buildPracticeDeck(pinnedIds?: readonly string[]): StudyQuestion[] {
+  return shuffleArray([
+    ...allQuestions,
+    ...generateRandomConjugationSet(verbConjugationDb, Math.random, pinnedIds),
+  ]);
+}
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('practice');
   const [progress, setProgress] = useState<StudyProgress>(() => loadProgress());
+  const [practiceQuestions, setPracticeQuestions] = useState<StudyQuestion[]>(() =>
+    buildPracticeDeck([...Object.keys(progress.mistakeQueue), ...progress.solvedIds])
+  );
   const [resetVersion, setResetVersion] = useState(0);
   const [storageFailed, setStorageFailed] = useState(false);
 
@@ -42,8 +54,13 @@ export default function App() {
     return result.graduatedNow;
   };
 
+  const handleReshuffle = () => {
+    setPracticeQuestions(buildPracticeDeck());
+  };
+
   const handleResetProgress = () => {
     setProgress(resetProgress());
+    setPracticeQuestions(buildPracticeDeck());
     setResetVersion((v) => v + 1);
     setStorageFailed(false);
   };
@@ -51,8 +68,7 @@ export default function App() {
   const mistakeCount = Object.keys(progress.mistakeQueue).length;
   const solvedCount = useMemo(() => {
     const mistakeSet = new Set(Object.keys(progress.mistakeQueue));
-    const questionIds = new Set(allQuestions.map((q) => q.id));
-    return progress.solvedIds.filter((id) => questionIds.has(id) && !mistakeSet.has(id)).length;
+    return progress.solvedIds.filter((id) => getQuestionById(id) !== undefined && !mistakeSet.has(id)).length;
   }, [progress.mistakeQueue, progress.solvedIds]);
 
   return (
@@ -80,15 +96,10 @@ export default function App() {
       {activeTab === 'practice' && (
         <PracticeView
           key={`pr-${resetVersion}`}
-          questions={allQuestions}
+          questions={practiceQuestions}
           progress={progress}
           onRecordAttempt={handleRecordGuidedAttempt}
-        />
-      )}
-      {activeTab === 'conjugation' && (
-        <ConjugationDrillView
-          key={`conj-${resetVersion}`}
-          verbs={verbConjugationDb}
+          onReshuffle={handleReshuffle}
         />
       )}
       {activeTab === 'mistakes' && (
@@ -100,7 +111,7 @@ export default function App() {
         />
       )}
       {activeTab === 'stats' && (
-        <StatsView questions={allQuestions} progress={progress} />
+        <StatsView questions={practiceQuestions} progress={progress} />
       )}
       {activeTab === 'cheatsheet' && (
         <CheatSheetView

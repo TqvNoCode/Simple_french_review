@@ -9,7 +9,6 @@ import {
   type AttemptState,
   type StudyProgress,
 } from '../../lib/practiceEngine';
-import { shuffleArray } from '../../lib/shuffle';
 import type { PracticeCategoryId, StudyQuestion } from '../../types/french';
 import { PassagePanel } from './PassagePanel';
 import { QuestionCard } from './QuestionCard';
@@ -18,19 +17,24 @@ interface PracticeViewProps {
   questions: readonly StudyQuestion[];
   progress: StudyProgress;
   onRecordAttempt: (question: StudyQuestion, attempt: AttemptState) => void;
+  onReshuffle: () => void;
 }
 
-export function PracticeView({ questions, progress, onRecordAttempt }: PracticeViewProps) {
-  const [shuffledPool, setShuffledPool] = useState<StudyQuestion[]>(() => shuffleArray(questions));
+export function PracticeView({
+  questions,
+  progress,
+  onRecordAttempt,
+  onReshuffle,
+}: PracticeViewProps) {
   const [selectedCategory, setSelectedCategory] = useState<PracticeCategoryId>('all');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [attemptsByQuestion, setAttemptsByQuestion] = useState<Record<string, AttemptState>>({});
   const [inputsByQuestion, setInputsByQuestion] = useState<Record<string, string>>({});
 
   const filteredQuestions = useMemo(() => {
-    if (selectedCategory === 'all') return shuffledPool;
-    return shuffledPool.filter((q) => getPracticeCategory(q) === selectedCategory);
-  }, [selectedCategory, shuffledPool]);
+    if (selectedCategory === 'all') return questions;
+    return questions.filter((q) => getPracticeCategory(q) === selectedCategory);
+  }, [questions, selectedCategory]);
 
   const safeIndex = Math.min(currentIndex, Math.max(0, filteredQuestions.length - 1));
   const currentQuestion = filteredQuestions[safeIndex];
@@ -61,6 +65,7 @@ export function PracticeView({ questions, progress, onRecordAttempt }: PracticeV
       mcq: 0,
       fill: 0,
       'error-correction': 0,
+      conjugation: 0,
     };
     for (const q of questions) {
       const cat = getPracticeCategory(q);
@@ -79,7 +84,7 @@ export function PracticeView({ questions, progress, onRecordAttempt }: PracticeV
   };
 
   const handleReshuffle = () => {
-    setShuffledPool(shuffleArray(questions));
+    onReshuffle();
     setCurrentIndex(0);
   };
 
@@ -120,7 +125,7 @@ export function PracticeView({ questions, progress, onRecordAttempt }: PracticeV
   return (
     <div className="space-y-5">
       <div className="print-hide space-y-3 border-b border-border-editorial pb-3.5">
-        <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+        <div className="flex flex-wrap gap-1.5">
           {PRACTICE_CATEGORY_META.map((cat) => (
             <button
               key={cat.id}
