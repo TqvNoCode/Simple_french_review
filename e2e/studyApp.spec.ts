@@ -290,6 +290,7 @@ test.describe('French Study App E2E & Accessibility', () => {
     await expect(page.getByTestId('stats-table')).toContainText('Chia động từ');
     await expect(page.getByTestId('stats-total-achieved')).toHaveText('4');
     await expect(page.getByTestId('stats-total-failed')).toHaveText('2');
+    await page.screenshot({ path: testInfo.outputPath('verify-stats-quiet.png'), fullPage: false });
 
     // 6. Reload & verify both MCQ + Conjugation persist in MistakeQueue and can graduate
     await page.reload();

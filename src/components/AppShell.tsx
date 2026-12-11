@@ -157,13 +157,16 @@ export function AppShell({
                 aria-selected={activeTab === 'practice'}
                 tabIndex={activeTab === 'practice' ? 0 : -1}
                 onClick={() => onSelectTab('practice')}
-                className={`-mb-px inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 pb-2.5 text-xs sm:min-h-0 sm:pb-3 sm:text-sm ${
+                className={`inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 pb-2 text-xs transition-colors duration-150 sm:-mb-px sm:min-h-0 sm:pb-3 sm:text-sm ${
                   activeTab === 'practice'
                     ? 'border-accent font-medium text-ink'
                     : 'border-transparent text-ink-muted hover:text-ink'
                 }`}
               >
-                <PenLine className="hidden h-4 w-4 sm:inline-block" aria-hidden="true" />
+                <PenLine
+                  className={`hidden h-4 w-4 sm:inline-block ${activeTab === 'practice' ? 'text-accent' : 'opacity-70'}`}
+                  aria-hidden="true"
+                />
                 Luyện tập có hướng dẫn
               </button>
 
@@ -178,18 +181,21 @@ export function AppShell({
                 aria-selected={activeTab === 'mistakes'}
                 tabIndex={activeTab === 'mistakes' ? 0 : -1}
                 onClick={() => onSelectTab('mistakes')}
-                className={`-mb-px inline-flex min-h-11 shrink-0 items-center gap-1.5 border-b-2 pb-2.5 text-xs sm:min-h-0 sm:gap-2 sm:pb-3 sm:text-sm ${
+                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 border-b-2 pb-2 text-xs transition-colors duration-150 sm:-mb-px sm:min-h-0 sm:gap-2 sm:pb-3 sm:text-sm ${
                   activeTab === 'mistakes'
                     ? 'border-accent font-medium text-ink'
                     : 'border-transparent text-ink-muted hover:text-ink'
                 }`}
               >
-                <RotateCcw className="hidden h-4 w-4 sm:inline-block" aria-hidden="true" />
+                <RotateCcw
+                  className={`hidden h-4 w-4 sm:inline-block ${activeTab === 'mistakes' ? 'text-accent' : 'opacity-70'}`}
+                  aria-hidden="true"
+                />
                 <span>Hàng đợi lỗi sai</span>
                 {mistakeCount > 0 && (
                   <span
                     data-testid="mistake-badge"
-                    className="rounded-full border border-danger/25 bg-danger-soft px-2 py-0.5 font-mono text-xs font-medium tabular-nums text-danger"
+                    className="rounded-full border border-danger/20 bg-danger-soft px-2 py-0.5 font-mono text-xs font-medium tabular-nums text-danger"
                   >
                     {mistakeCount}
                   </span>
@@ -207,13 +213,16 @@ export function AppShell({
                 aria-selected={activeTab === 'stats'}
                 tabIndex={activeTab === 'stats' ? 0 : -1}
                 onClick={() => onSelectTab('stats')}
-                className={`-mb-px inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 pb-2.5 text-xs sm:min-h-0 sm:pb-3 sm:text-sm ${
+                className={`inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 pb-2 text-xs transition-colors duration-150 sm:-mb-px sm:min-h-0 sm:pb-3 sm:text-sm ${
                   activeTab === 'stats'
                     ? 'border-accent font-medium text-ink'
                     : 'border-transparent text-ink-muted hover:text-ink'
                 }`}
               >
-                <BarChart3 className="hidden h-4 w-4 sm:inline-block" aria-hidden="true" />
+                <BarChart3
+                  className={`hidden h-4 w-4 sm:inline-block ${activeTab === 'stats' ? 'text-accent' : 'opacity-70'}`}
+                  aria-hidden="true"
+                />
                 Thống kê
               </button>
 
@@ -228,13 +237,16 @@ export function AppShell({
                 aria-selected={activeTab === 'cheatsheet'}
                 tabIndex={activeTab === 'cheatsheet' ? 0 : -1}
                 onClick={() => onSelectTab('cheatsheet')}
-                className={`-mb-px inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 pb-2.5 text-xs sm:min-h-0 sm:pb-3 sm:text-sm ${
+                className={`inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 pb-2 text-xs transition-colors duration-150 sm:-mb-px sm:min-h-0 sm:pb-3 sm:text-sm ${
                   activeTab === 'cheatsheet'
                     ? 'border-accent font-medium text-ink'
                     : 'border-transparent text-ink-muted hover:text-ink'
                 }`}
               >
-                <BookOpen className="hidden h-4 w-4 sm:inline-block" aria-hidden="true" />
+                <BookOpen
+                  className={`hidden h-4 w-4 sm:inline-block ${activeTab === 'cheatsheet' ? 'text-accent' : 'opacity-70'}`}
+                  aria-hidden="true"
+                />
                 Tra cứu nhanh
               </button>
             </div>

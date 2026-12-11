@@ -124,7 +124,7 @@ export function PracticeView({
 
   return (
     <div className="space-y-5">
-      <div className="print-hide space-y-3 border-b border-border-editorial pb-3.5">
+      <div className="print-hide space-y-3 border-b border-border-subtle pb-3.5">
         <div className="flex flex-wrap gap-1.5">
           {PRACTICE_CATEGORY_META.map((cat) => (
             <button
@@ -132,7 +132,7 @@ export function PracticeView({
               type="button"
               onClick={() => handleSelectCategory(cat.id)}
               aria-pressed={selectedCategory === cat.id}
-              className={`min-h-11 shrink-0 rounded-md border px-3 py-1.5 text-sm sm:min-h-9 sm:px-2.5 ${
+              className={`min-h-11 shrink-0 rounded-md border px-3 py-1.5 text-sm transition-colors duration-150 sm:min-h-9 sm:px-2.5 ${
                 selectedCategory === cat.id
                   ? 'border-border-editorial bg-surface font-medium text-ink'
                   : 'border-transparent text-ink-muted hover:text-ink'

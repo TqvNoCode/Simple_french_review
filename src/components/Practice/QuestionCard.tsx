@@ -131,7 +131,7 @@ export function QuestionCard({
             placeholder="Nhập đáp án tiếng Pháp..."
             autoComplete="off"
             spellCheck={false}
-            className="w-full min-w-0 rounded-md border border-border-editorial bg-paper px-3.5 py-2.5 font-serif text-lg text-ink placeholder:text-ink-muted focus:border-accent focus:bg-surface disabled:bg-surface-muted disabled:text-ink-muted"
+            className="w-full min-w-0 rounded-md border border-border-editorial bg-paper/70 px-3.5 py-2.5 font-serif text-lg text-ink transition-colors duration-150 placeholder:text-ink-muted focus:border-accent focus:bg-surface disabled:bg-surface-muted disabled:text-ink-muted"
           />
           <AccentToolbar onInsertAccent={handleInsertAccent} disabled={resolved} />
         </div>
@@ -154,7 +154,7 @@ export function QuestionCard({
               type="button"
               disabled={!inputValue.trim()}
               onClick={() => onSubmit()}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md border border-accent bg-accent px-4 py-2 text-sm font-medium text-surface hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-10 sm:w-auto"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md border border-accent bg-accent px-4 py-2 text-sm font-medium text-surface transition-colors duration-150 hover:opacity-95 disabled:cursor-not-allowed disabled:border-border-editorial disabled:bg-surface-muted disabled:text-ink-muted sm:min-h-10 sm:w-auto"
             >
               <Check className="h-4 w-4" aria-hidden="true" />
               Kiểm tra

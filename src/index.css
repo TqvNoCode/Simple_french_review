@@ -9,13 +9,14 @@
   --color-ink: #1C1917;
   --color-ink-muted: #57534E;
   --color-accent: #1D4ED8;
-  --color-accent-soft: #EFF6FF;
+  --color-accent-soft: #F3F6FC;
   --color-danger: #B91C1C;
-  --color-danger-soft: #FEF2F2;
+  --color-danger-soft: #FDF5F5;
   --color-success: #15803D;
-  --color-success-soft: #F0FDF4;
+  --color-success-soft: #F4FAF6;
   --color-warn: #B45309;
-  --color-warn-soft: #FFFBEB;
+  --color-warn-soft: #FDF9F0;
+  --color-selection: #E0E8F9;
 
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -37,7 +38,7 @@
   }
 
   ::selection {
-    background-color: #DBEAFE;
+    background-color: var(--color-selection);
     color: var(--color-ink);
   }
 
@@ -50,7 +51,7 @@
 @media print {
   html,
   body {
-    background-color: #FFFFFF;
+    background-color: var(--color-surface);
     padding: 0;
   }
 
@@ -62,7 +63,7 @@
   }
 
   header {
-    border-bottom: 1px solid #1C1917;
+    border-bottom: 1px solid var(--color-ink);
   }
 
   section,

@@ -24,7 +24,7 @@ export function QuestionFeedback({ question, attempt }: QuestionFeedbackProps) {
         <div
           role="status"
           data-testid="accent-warning-banner"
-          className="flex items-start gap-2.5 rounded-md border border-warn/35 bg-warn-soft p-3.5 text-sm text-ink"
+          className="flex items-start gap-2.5 rounded-md border border-warn/25 bg-warn-soft p-3.5 text-sm text-ink"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden="true" />
           <div>
@@ -44,7 +44,7 @@ export function QuestionFeedback({ question, attempt }: QuestionFeedbackProps) {
         <div
           role="status"
           data-testid="guided-hint-banner"
-          className="flex items-start gap-2.5 rounded-md border border-accent/30 bg-accent-soft p-3.5 text-sm text-ink"
+          className="flex items-start gap-2.5 rounded-md border border-accent/20 bg-accent-soft p-3.5 text-sm text-ink"
         >
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
           <div>
@@ -62,7 +62,7 @@ export function QuestionFeedback({ question, attempt }: QuestionFeedbackProps) {
         <div
           role="status"
           data-testid="correct-banner"
-          className="flex items-start gap-2.5 rounded-md border border-success/35 bg-success-soft p-3.5 text-sm text-ink"
+          className="flex items-start gap-2.5 rounded-md border border-success/25 bg-success-soft p-3.5 text-sm text-ink"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
           <div>
@@ -78,7 +78,7 @@ export function QuestionFeedback({ question, attempt }: QuestionFeedbackProps) {
         <div
           role="status"
           data-testid="revealed-banner"
-          className="flex items-start gap-2.5 rounded-md border border-danger/35 bg-danger-soft p-3.5 text-sm text-ink"
+          className="flex items-start gap-2.5 rounded-md border border-danger/25 bg-danger-soft p-3.5 text-sm text-ink"
         >
           <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
           <div>
@@ -87,7 +87,7 @@ export function QuestionFeedback({ question, attempt }: QuestionFeedbackProps) {
               <span className="font-serif underline decoration-1">{resolvedAnswerLabel}</span>
             </p>
             <p className="mt-1 leading-relaxed text-ink">{question.explanation}</p>
-            <p className="mt-1 text-xs text-ink-muted">
+            <p className="mt-1 text-xs text-danger/90">
               Câu này đã được đưa vào Hàng đợi lỗi sai để bạn ôn lại đến khi đạt 2 lần đúng liên tiếp.
             </p>
           </div>

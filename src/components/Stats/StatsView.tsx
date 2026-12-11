@@ -9,7 +9,7 @@ interface StatsViewProps {
   progress: StudyProgress;
 }
 
-const DONUT_RADIUS = 50;
+const DONUT_RADIUS = 52;
 const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
 
 function calcSegmentDash(count: number, total: number): number {
@@ -57,8 +57,8 @@ export function StatsView({ questions, progress }: StatsViewProps) {
                 cy="66"
                 r={DONUT_RADIUS}
                 fill="none"
-                stroke="#E5E0D5"
-                strokeWidth="16"
+                stroke="var(--color-border-subtle)"
+                strokeWidth="12"
               />
               {failedDash > 0 && (
                 <circle
@@ -66,8 +66,8 @@ export function StatsView({ questions, progress }: StatsViewProps) {
                   cy="66"
                   r={DONUT_RADIUS}
                   fill="none"
-                  stroke="#B91C1C"
-                  strokeWidth="16"
+                  stroke="var(--color-danger)"
+                  strokeWidth="12"
                   strokeDasharray={`${failedDash} ${DONUT_CIRCUMFERENCE}`}
                   strokeDashoffset={-achievedDash}
                 />
@@ -78,14 +78,14 @@ export function StatsView({ questions, progress }: StatsViewProps) {
                   cy="66"
                   r={DONUT_RADIUS}
                   fill="none"
-                  stroke="#15803D"
-                  strokeWidth="16"
+                  stroke="var(--color-success)"
+                  strokeWidth="12"
                   strokeDasharray={`${achievedDash} ${DONUT_CIRCUMFERENCE}`}
                 />
               )}
             </svg>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="font-mono text-2xl font-semibold tabular-nums text-ink">
+              <span className="font-mono text-2xl font-medium tabular-nums text-ink">
                 {stats.achievedPct}%
               </span>
               <span className="text-xs text-ink-muted">đã đạt</span>
@@ -93,13 +93,13 @@ export function StatsView({ questions, progress }: StatsViewProps) {
           </div>
 
           <div className="w-full flex-1 space-y-4">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-md border border-success/35 bg-success-soft p-3.5">
+            <div className="grid grid-cols-1 divide-y divide-border-subtle border-y border-border-subtle sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+              <div className="py-3 sm:pr-4">
                 <div className="flex items-center gap-1.5 text-xs font-medium text-success">
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   <span>Đạt</span>
                 </div>
-                <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-success">
+                <p className="mt-1.5 font-mono text-xl font-medium tabular-nums text-success">
                   {stats.achieved}
                   <span className="ml-1.5 text-xs font-normal text-ink-muted">
                     ({stats.achievedPct}%)
@@ -107,12 +107,12 @@ export function StatsView({ questions, progress }: StatsViewProps) {
                 </p>
               </div>
 
-              <div className="rounded-md border border-danger/35 bg-danger-soft p-3.5">
+              <div className="py-3 sm:px-4">
                 <div className="flex items-center gap-1.5 text-xs font-medium text-danger">
                   <XCircle className="h-4 w-4" aria-hidden="true" />
                   <span>Chưa đạt</span>
                 </div>
-                <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-danger">
+                <p className="mt-1.5 font-mono text-xl font-medium tabular-nums text-danger">
                   {stats.failed}
                   <span className="ml-1.5 text-xs font-normal text-ink-muted">
                     ({stats.failedPct}%)
@@ -120,12 +120,12 @@ export function StatsView({ questions, progress }: StatsViewProps) {
                 </p>
               </div>
 
-              <div className="rounded-md border border-border-editorial bg-paper p-3.5">
+              <div className="py-3 sm:pl-4">
                 <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
                   <Circle className="h-4 w-4" aria-hidden="true" />
                   <span>Chưa làm</span>
                 </div>
-                <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-ink">
+                <p className="mt-1.5 font-mono text-xl font-medium tabular-nums text-ink">
                   {stats.untouched}
                   <span className="ml-1.5 text-xs font-normal text-ink-muted">
                     ({stats.untouchedPct}%)
@@ -142,7 +142,7 @@ export function StatsView({ questions, progress }: StatsViewProps) {
                 </span>
               </div>
               <div
-                className="flex h-3 w-full overflow-hidden rounded-full bg-border-editorial"
+                className="flex h-1.5 w-full overflow-hidden rounded-full bg-border-subtle"
                 aria-hidden="true"
               >
                 <div
@@ -189,7 +189,7 @@ export function StatsView({ questions, progress }: StatsViewProps) {
                   <td className="block pb-2 sm:table-cell sm:px-3 sm:py-3">
                     <div className="flex items-center gap-2">
                       <div
-                        className="flex h-2.5 flex-1 overflow-hidden rounded-full bg-border-editorial"
+                        className="flex h-1.5 flex-1 overflow-hidden rounded-full bg-border-subtle"
                         aria-hidden="true"
                       >
                         <div
