@@ -17,7 +17,7 @@ export function AccentToolbar({ onInsertAccent, disabled = false }: AccentToolba
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => onInsertAccent(char)}
           aria-label={`Chèn ký tự ${char}`}
-          className="min-w-[2.1rem] rounded border border-border-editorial bg-paper px-2 py-1 font-serif text-base font-medium text-ink transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent disabled:cursor-not-allowed disabled:opacity-45"
+          className="min-w-[2.1rem] rounded border border-border-editorial bg-paper px-2 py-1 font-serif text-base font-medium text-ink hover:border-accent hover:bg-accent-soft hover:text-accent disabled:cursor-not-allowed disabled:opacity-45"
         >
           {char}
         </button>

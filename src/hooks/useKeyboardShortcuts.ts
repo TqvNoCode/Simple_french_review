@@ -45,12 +45,22 @@ export function useKeyboardShortcuts({
 
       if (isMcq && !inTextInput && !event.altKey && NUMBER_TO_OPTION[event.key]) {
         event.preventDefault();
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
         onSelectMcqOption(NUMBER_TO_OPTION[event.key]);
         return;
       }
 
       if (event.key === 'Enter' && !event.altKey) {
-        if (event.target instanceof HTMLButtonElement || event.target instanceof HTMLAnchorElement) {
+        if (event.target instanceof HTMLButtonElement) {
+          const isCheckedRadio =
+            event.target.getAttribute('role') === 'radio' &&
+            event.target.getAttribute('aria-checked') === 'true';
+          if (!isCheckedRadio) {
+            return;
+          }
+        } else if (event.target instanceof HTMLAnchorElement) {
           return;
         }
         event.preventDefault();

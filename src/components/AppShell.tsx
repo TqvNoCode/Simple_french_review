@@ -120,7 +120,7 @@ export function AppShell({
                 id="tab-cheatsheet"
                 aria-selected={activeTab === 'cheatsheet'}
                 onClick={() => onSelectTab('cheatsheet')}
-                className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-sm font-medium transition-colors ${
+                className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-sm font-medium ${
                   activeTab === 'cheatsheet'
                     ? 'border-accent bg-accent-soft text-accent'
                     : 'border-border-editorial bg-surface text-ink-muted hover:text-ink'
@@ -136,7 +136,7 @@ export function AppShell({
                 id="tab-practice"
                 aria-selected={activeTab === 'practice'}
                 onClick={() => onSelectTab('practice')}
-                className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-sm font-medium transition-colors ${
+                className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-sm font-medium ${
                   activeTab === 'practice'
                     ? 'border-accent bg-accent-soft text-accent'
                     : 'border-border-editorial bg-surface text-ink-muted hover:text-ink'
@@ -152,7 +152,7 @@ export function AppShell({
                 id="tab-mistakes"
                 aria-selected={activeTab === 'mistakes'}
                 onClick={() => onSelectTab('mistakes')}
-                className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-sm font-medium transition-colors ${
+                className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-sm font-medium ${
                   activeTab === 'mistakes'
                     ? 'border-accent bg-accent-soft text-accent'
                     : 'border-border-editorial bg-surface text-ink-muted hover:text-ink'

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { ArrowRight, Check, Lightbulb } from 'lucide-react';
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts';
 import { isResolvedStatus, type AttemptState } from '../../lib/practiceEngine';
@@ -32,8 +32,18 @@ export function QuestionCard({
   shortcutsEnabled = true,
 }: QuestionCardProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const pendingCaretRef = useRef<number | null>(null);
   const resolved = isResolvedStatus(attempt.status);
   const shouldHighlight = attempt.showHint || attempt.status === 'hint-retry' || attempt.status === 'revealed';
+
+  useLayoutEffect(() => {
+    if (pendingCaretRef.current !== null && inputRef.current) {
+      const pos = pendingCaretRef.current;
+      pendingCaretRef.current = null;
+      inputRef.current.focus();
+      inputRef.current.setSelectionRange(pos, pos);
+    }
+  }, [inputValue]);
 
   useKeyboardShortcuts({
     enabled: shortcutsEnabled,
@@ -61,12 +71,8 @@ export function QuestionCard({
     const start = el.selectionStart ?? inputValue.length;
     const end = el.selectionEnd ?? inputValue.length;
     const nextValue = inputValue.slice(0, start) + char + inputValue.slice(end);
+    pendingCaretRef.current = start + char.length;
     onChangeInput(nextValue);
-
-    requestAnimationFrame(() => {
-      el.focus();
-      el.setSelectionRange(start + char.length, start + char.length);
-    });
   };
 
   return (

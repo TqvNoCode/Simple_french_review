@@ -114,7 +114,7 @@ export function PracticeView({ studySet, progress, onCompleteQuestion }: Practic
               type="button"
               onClick={() => handleSelectSection(sec.id)}
               aria-pressed={selectedSection === sec.id}
-              className={`rounded-md border px-3 py-1.5 text-sm font-medium transition-colors ${
+              className={`rounded-md border px-3 py-1.5 text-sm font-medium ${
                 selectedSection === sec.id
                   ? 'border-ink bg-ink text-surface'
                   : 'border-border-editorial bg-paper text-ink-muted hover:text-ink'

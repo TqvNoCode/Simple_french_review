@@ -82,7 +82,7 @@ export function PassagePanel({
                   type="button"
                   disabled={!onSelectWordBankWord}
                   onClick={() => onSelectWordBankWord?.(word)}
-                  className={`rounded border px-2.5 py-1 font-serif text-sm transition-colors ${
+                  className={`rounded border px-2.5 py-1 font-serif text-sm ${
                     isUsed
                       ? 'border-border-editorial bg-surface-muted text-ink-muted line-through'
                       : 'border-border-editorial bg-surface text-ink hover:border-accent hover:text-accent'

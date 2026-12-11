@@ -49,7 +49,7 @@ export function McqOptionList({
             aria-checked={isSelected}
             disabled={resolved || isEliminated}
             onClick={() => onSelect(opt.key)}
-            className={`flex items-center gap-3 rounded-md border px-3.5 py-2.5 text-left transition-colors disabled:cursor-not-allowed ${styleClass}`}
+            className={`flex items-center gap-3 rounded-md border px-3.5 py-2.5 text-left disabled:cursor-not-allowed ${styleClass}`}
           >
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-border-editorial bg-surface font-mono text-xs font-semibold text-ink-muted">
               {OPTION_KEY_TO_NUM[opt.key]}

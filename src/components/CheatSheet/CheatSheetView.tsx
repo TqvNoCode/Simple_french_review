@@ -90,7 +90,7 @@ export function CheatSheetView({ studySet }: CheatSheetViewProps) {
               type="button"
               onClick={() => setSection(tab.id)}
               aria-pressed={section === tab.id}
-              className={`rounded-md border px-3 py-1.5 text-sm font-medium transition-colors ${
+              className={`rounded-md border px-3 py-1.5 text-sm font-medium ${
                 section === tab.id
                   ? 'border-ink bg-ink text-surface'
                   : 'border-border-editorial bg-paper text-ink-muted hover:text-ink'
@@ -106,7 +106,7 @@ export function CheatSheetView({ studySet }: CheatSheetViewProps) {
             type="button"
             onClick={handleToggleRecallMode}
             aria-pressed={activeRecall}
-            className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium ${
               activeRecall
                 ? 'border-accent bg-accent text-surface'
                 : 'border-border-editorial bg-paper text-ink hover:border-accent'

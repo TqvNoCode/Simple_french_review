@@ -27,8 +27,8 @@ Last reviewed: 2026-12-11
 
 | Metric | Baseline | Direction |
 | :--- | :--- | :--- |
-| Main JS bundle (gzip) | TBD after Phase 2 build | must not grow > 10% |
-| Main CSS bundle (gzip) | TBD after Phase 2 build | must not grow > 10% |
+| Main JS bundle (gzip) | 96.67 kB (2026-12-11) | must not grow > 10% |
+| Main CSS bundle (gzip) | 4.44 kB (2026-12-11) | must not grow > 10% |
 
 ## Exceptions
 
