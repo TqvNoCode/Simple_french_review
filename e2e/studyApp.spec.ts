@@ -6,6 +6,7 @@ test.describe('French Study App E2E & Accessibility', () => {
     await page.goto('/');
 
     await expect(page.getByRole('heading', { level: 1, name: /Sổ tay ôn thi cuối kỳ Tiếng Pháp/i })).toBeVisible();
+    await page.getByRole('tab', { name: /Tra cứu nhanh/ }).click();
     await page.getByRole('button', { name: 'Bất quy tắc' }).click();
     await expect(page.getByText('ser-')).toBeVisible();
 
@@ -39,11 +40,14 @@ test.describe('French Study App E2E & Accessibility', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
 
-    // WAI-ARIA tablist ArrowRight / ArrowLeft switching + role="tabpanel"
-    const tabCheat = page.getByRole('tab', { name: /Tra cứu nhanh/ });
-    await tabCheat.focus();
+    // Luyện tập có hướng dẫn is active by default; ArrowRight switches to Tra cứu nhanh, ArrowLeft returns
+    const tabPractice = page.getByRole('tab', { name: /Luyện tập có hướng dẫn/ });
+    await expect(tabPractice).toHaveAttribute('aria-selected', 'true');
+    await tabPractice.focus();
     await page.keyboard.press('ArrowRight');
-    await expect(page.getByRole('tab', { name: /Luyện tập có hướng dẫn/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: /Tra cứu nhanh/ })).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('ArrowLeft');
+    await expect(tabPractice).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tabpanel')).toBeVisible();
 
     // Answer Q1 correctly, then click Đặt lại -> state must reset immediately without reload
@@ -83,7 +87,7 @@ test.describe('French Study App E2E & Accessibility', () => {
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
-    await page.getByRole('tab', { name: /Luyện tập có hướng dẫn/ }).click();
+    await expect(page.getByRole('tab', { name: /Luyện tập có hướng dẫn/ })).toHaveAttribute('aria-selected', 'true');
 
     // 1a. Trắc nghiệm (Bài 1 Q1 & Q2) with keyboard H, 1-4, Enter
     await page.keyboard.press('h');
@@ -180,16 +184,17 @@ test.describe('French Study App E2E & Accessibility', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
 
-    // Tab 1: Cheat-sheet
+    // Tab 1 (default): Practice (Bài 3A passage + conjugation input)
+    await expect(page.getByRole('tab', { name: /Luyện tập có hướng dẫn/ })).toHaveAttribute('aria-selected', 'true');
+    await page.getByRole('button', { name: /Bài 3A \(10\)/ }).click();
     const axe1 = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     expect(axe1.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
+    await page.screenshot({ path: testInfo.outputPath('verify-desktop-1280.png'), fullPage: false });
 
-    // Tab 2: Practice (Bài 3A passage + conjugation input)
-    await page.getByRole('tab', { name: /Luyện tập có hướng dẫn/ }).click();
-    await page.getByRole('button', { name: /Bài 3A \(10\)/ }).click();
+    // Tab 2: Cheat-sheet
+    await page.getByRole('tab', { name: /Tra cứu nhanh/ }).click();
     const axe2 = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     expect(axe2.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
-    await page.screenshot({ path: testInfo.outputPath('verify-desktop-1280.png'), fullPage: false });
 
     // Tab 3: Mistake Queue
     await page.getByRole('tab', { name: /Hàng đợi lỗi sai/ }).click();

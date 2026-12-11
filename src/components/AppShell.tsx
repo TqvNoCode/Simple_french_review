@@ -4,7 +4,7 @@ import type { StudySet } from '../types/french';
 
 export type ActiveTab = 'cheatsheet' | 'practice' | 'mistakes';
 
-const TAB_ORDER: ActiveTab[] = ['cheatsheet', 'practice', 'mistakes'];
+const TAB_ORDER: ActiveTab[] = ['practice', 'cheatsheet', 'mistakes'];
 
 interface AppShellProps {
   studySets: StudySet[];
@@ -151,27 +151,6 @@ export function AppShell({
             >
               <button
                 ref={(el) => {
-                  tabRefs.current.cheatsheet = el;
-                }}
-                type="button"
-                role="tab"
-                id="tab-cheatsheet"
-                aria-controls="panel-cheatsheet"
-                aria-selected={activeTab === 'cheatsheet'}
-                tabIndex={activeTab === 'cheatsheet' ? 0 : -1}
-                onClick={() => onSelectTab('cheatsheet')}
-                className={`-mb-px inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 pb-2.5 text-xs sm:min-h-0 sm:pb-3 sm:text-sm ${
-                  activeTab === 'cheatsheet'
-                    ? 'border-accent font-medium text-ink'
-                    : 'border-transparent text-ink-muted hover:text-ink'
-                }`}
-              >
-                <BookOpen className="hidden h-4 w-4 sm:inline-block" aria-hidden="true" />
-                Tra cứu nhanh
-              </button>
-
-              <button
-                ref={(el) => {
                   tabRefs.current.practice = el;
                 }}
                 type="button"
@@ -189,6 +168,27 @@ export function AppShell({
               >
                 <PenLine className="hidden h-4 w-4 sm:inline-block" aria-hidden="true" />
                 Luyện tập có hướng dẫn
+              </button>
+
+              <button
+                ref={(el) => {
+                  tabRefs.current.cheatsheet = el;
+                }}
+                type="button"
+                role="tab"
+                id="tab-cheatsheet"
+                aria-controls="panel-cheatsheet"
+                aria-selected={activeTab === 'cheatsheet'}
+                tabIndex={activeTab === 'cheatsheet' ? 0 : -1}
+                onClick={() => onSelectTab('cheatsheet')}
+                className={`-mb-px inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 pb-2.5 text-xs sm:min-h-0 sm:pb-3 sm:text-sm ${
+                  activeTab === 'cheatsheet'
+                    ? 'border-accent font-medium text-ink'
+                    : 'border-transparent text-ink-muted hover:text-ink'
+                }`}
+              >
+                <BookOpen className="hidden h-4 w-4 sm:inline-block" aria-hidden="true" />
+                Tra cứu nhanh
               </button>
 
               <button

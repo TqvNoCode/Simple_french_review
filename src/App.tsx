@@ -15,7 +15,7 @@ import type { StudyQuestion } from './types/french';
 
 export default function App() {
   const [activeSetId, setActiveSetId] = useState(studySets[0].id);
-  const [activeTab, setActiveTab] = useState<ActiveTab>('cheatsheet');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('practice');
   const [progress, setProgress] = useState<StudyProgress>(() => loadProgress());
   const [resetVersion, setResetVersion] = useState(0);
   const [storageFailed, setStorageFailed] = useState(false);
