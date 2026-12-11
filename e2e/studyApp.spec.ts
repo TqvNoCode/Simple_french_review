@@ -126,7 +126,7 @@ test.describe('French Study App E2E & Accessibility', () => {
     await conjInput.fill('sera');
     await conjInput.press('Enter');
     await expect(page.getByTestId('correct-banner')).toBeVisible();
-    await expect(page.getByText('(1) sera')).toBeVisible();
+    await expect(page.getByTestId('passage-blank-1')).toHaveText('sera');
     await conjInput.press('Enter');
     await expect(page.getByText('Câu 2')).toBeVisible();
 

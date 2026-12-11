@@ -83,14 +83,14 @@ export function CheatSheetView({ studySet }: CheatSheetViewProps) {
   return (
     <div className="space-y-5">
       <div className="print-hide flex flex-col gap-3 border-b border-border-editorial pb-3.5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+        <div className="flex flex-wrap gap-1.5">
           {subTabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setSection(tab.id)}
               aria-pressed={section === tab.id}
-              className={`min-h-11 shrink-0 rounded-md border px-3 py-1.5 text-sm sm:min-h-9 ${
+              className={`min-h-11 rounded-md border px-3 py-1.5 text-sm sm:min-h-9 ${
                 section === tab.id
                   ? 'border-border-editorial bg-surface font-medium text-ink'
                   : 'border-transparent text-ink-muted hover:text-ink'

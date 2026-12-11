@@ -79,7 +79,7 @@ export function McqOptionList({
             disabled={resolved || isEliminated}
             onKeyDown={(e) => handleRadioKeyDown(e, opt.key)}
             onClick={() => onSelect(opt.key)}
-            className={`flex min-w-0 items-center gap-3 rounded-md border px-3.5 py-2.5 text-left disabled:cursor-not-allowed ${styleClass}`}
+            className={`flex min-w-0 items-center gap-3 rounded-md border px-3.5 py-2.5 text-left active:bg-surface-muted disabled:cursor-not-allowed ${styleClass}`}
           >
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-border-editorial bg-paper font-mono text-xs text-ink-muted">
               {OPTION_KEY_TO_NUM[opt.key]}

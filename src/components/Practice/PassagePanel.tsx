@@ -32,13 +32,14 @@ export function PassagePanel({
         return (
           <span
             key={idx}
-            className={`mx-0.5 inline-block rounded border px-1.5 py-0.5 font-serif text-sm font-medium ${
+            data-testid={`passage-blank-${blankNum}`}
+            className={`mx-0.5 inline-block rounded border px-1.5 py-0.5 align-baseline font-serif text-sm font-medium ${
               isCurrent
                 ? 'border-accent/40 bg-accent-soft text-accent'
                 : 'border-success/35 bg-success-soft text-success'
             }`}
           >
-            ({blankNum}) {filled}
+            {filled}
           </span>
         );
       }
@@ -46,13 +47,14 @@ export function PassagePanel({
       return (
         <span
           key={idx}
-          className={`mx-0.5 inline-block min-w-[3.25rem] border-b px-1 py-0.5 text-center font-mono text-xs ${
+          data-testid={`passage-blank-${blankNum}`}
+          className={`mx-0.5 inline-block min-w-[2.75rem] border-b px-1 py-0.5 text-center align-baseline font-mono text-xs ${
             isCurrent
               ? 'border-b-2 border-accent bg-accent-soft/60 font-medium text-accent'
               : 'border-dashed border-ink-muted/50 text-ink-muted'
           }`}
         >
-          ({blankNum}) ____
+          ____
         </span>
       );
     });

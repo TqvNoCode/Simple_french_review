@@ -28,7 +28,7 @@ export function RecallCell({
       onClick={() => onToggle(cellId)}
       aria-pressed={isRevealed}
       aria-label={isRevealed ? 'Ẩn lại nội dung' : `Hiện nội dung: ${placeholder}`}
-      className={`group inline-flex min-h-11 w-full items-center justify-between gap-2 rounded border px-2.5 py-1.5 text-left sm:min-h-8 sm:py-1 ${
+      className={`group inline-flex min-h-11 w-full items-center justify-between gap-2 rounded border px-2.5 py-1.5 text-left active:bg-surface-muted sm:min-h-8 sm:py-1 ${
         isRevealed
           ? 'border-border-editorial bg-accent-soft/60 text-ink'
           : 'border-dashed border-border-editorial bg-paper text-ink-muted hover:border-accent hover:text-accent'
