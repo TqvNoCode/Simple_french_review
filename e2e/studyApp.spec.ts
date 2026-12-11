@@ -59,6 +59,13 @@ test.describe('French Study App E2E & Accessibility', () => {
     ).toBeVisible();
     await expect(page.getByLabel('Chọn bộ đề ôn tập')).toHaveCount(0);
 
+    const githubLink = page.getByRole('link', { name: /GitHub/ });
+    await expect(githubLink).toBeVisible();
+    await expect(githubLink).toHaveAttribute(
+      'href',
+      'https://github.com/TqvNoCode/Simple_french_review',
+    );
+
     const tabs = page.getByRole('tab');
     await expect(tabs).toHaveCount(4);
     await expect(tabs.nth(0)).toContainText('Luyện tập có hướng dẫn');

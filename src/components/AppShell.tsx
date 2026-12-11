@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { BarChart3, BookOpen, CheckCircle2, PenLine, RotateCcw, XCircle } from 'lucide-react';
+import { BarChart3, BookOpen, CheckCircle2, Github, PenLine, RotateCcw, XCircle } from 'lucide-react';
 
 export type ActiveTab = 'practice' | 'mistakes' | 'stats' | 'cheatsheet';
 
@@ -137,6 +137,17 @@ export function AppShell({
                   Đặt lại
                 </button>
               )}
+
+              <a
+                href="https://github.com/TqvNoCode/Simple_french_review"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Xem mã nguồn trên GitHub (mở tab mới)"
+                className="print-hide inline-flex min-h-11 items-center gap-1.5 px-2 py-1.5 text-xs font-medium text-ink-muted transition-colors duration-150 hover:text-ink sm:min-h-8 sm:px-1.5 sm:py-1"
+              >
+                <Github className="h-4 w-4" aria-hidden="true" />
+                <span>GitHub</span>
+              </a>
             </div>
           </div>
 
