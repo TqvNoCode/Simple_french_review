@@ -28,10 +28,10 @@ export function RecallCell({
       onClick={() => onToggle(cellId)}
       aria-pressed={isRevealed}
       aria-label={isRevealed ? 'Ẩn lại nội dung' : `Hiện nội dung: ${placeholder}`}
-      className={`group inline-flex w-full items-center justify-between gap-2 rounded border px-2.5 py-1.5 text-left ${
+      className={`group inline-flex w-full items-center justify-between gap-2 rounded border px-2.5 py-1 text-left ${
         isRevealed
-          ? 'border-border-editorial bg-accent-soft text-ink'
-          : 'border-dashed border-ink-muted bg-surface-muted text-ink-muted hover:border-accent hover:text-accent'
+          ? 'border-border-editorial bg-accent-soft/60 text-ink'
+          : 'border-dashed border-border-editorial bg-paper text-ink-muted hover:border-accent hover:text-accent'
       }`}
     >
       <span className="min-w-0 flex-1">{isRevealed ? children : <span className="text-xs font-medium">{placeholder}</span>}</span>

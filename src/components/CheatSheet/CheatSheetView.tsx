@@ -82,18 +82,18 @@ export function CheatSheetView({ studySet }: CheatSheetViewProps) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 rounded-lg border border-border-editorial bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-3 border-b border-border-editorial pb-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-1.5">
           {subTabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setSection(tab.id)}
               aria-pressed={section === tab.id}
-              className={`rounded-md border px-3 py-1.5 text-sm font-medium ${
+              className={`rounded-md border px-3 py-1.5 text-sm ${
                 section === tab.id
-                  ? 'border-ink bg-ink text-surface'
-                  : 'border-border-editorial bg-paper text-ink-muted hover:text-ink'
+                  ? 'border-border-editorial bg-surface font-medium text-ink'
+                  : 'border-transparent text-ink-muted hover:text-ink'
               }`}
             >
               {tab.label}
@@ -108,8 +108,8 @@ export function CheatSheetView({ studySet }: CheatSheetViewProps) {
             aria-pressed={activeRecall}
             className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium ${
               activeRecall
-                ? 'border-accent bg-accent text-surface'
-                : 'border-border-editorial bg-paper text-ink hover:border-accent'
+                ? 'border-accent bg-accent-soft text-accent'
+                : 'border-border-editorial bg-surface text-ink-muted hover:border-ink-muted hover:text-ink'
             }`}
           >
             {activeRecall ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
@@ -121,14 +121,14 @@ export function CheatSheetView({ studySet }: CheatSheetViewProps) {
               <button
                 type="button"
                 onClick={() => setRevealedKeys(new Set(allCellIds))}
-                className="rounded-md border border-border-editorial bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink"
+                className="px-2 py-1 text-xs font-medium text-ink-muted hover:text-ink"
               >
                 Hiện tất cả
               </button>
               <button
                 type="button"
                 onClick={() => setRevealedKeys(new Set())}
-                className="rounded-md border border-border-editorial bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink"
+                className="px-2 py-1 text-xs font-medium text-ink-muted hover:text-ink"
               >
                 Ẩn tất cả
               </button>

@@ -24,12 +24,12 @@ export function QuestionFeedback({ question, attempt }: QuestionFeedbackProps) {
         <div
           role="status"
           data-testid="accent-warning-banner"
-          className="flex items-start gap-2.5 rounded-md border border-warn bg-warn-soft p-3.5 text-sm text-ink"
+          className="flex items-start gap-2.5 rounded-md border border-warn/35 bg-warn-soft p-3.5 text-sm text-ink"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden="true" />
           <div>
-            <p className="font-semibold text-warn">Đúng gốc từ nhưng sai dấu</p>
-            <p className="mt-0.5 text-ink">
+            <p className="font-medium text-warn">Đúng gốc từ nhưng sai dấu</p>
+            <p className="mt-0.5 leading-relaxed text-ink">
               Bạn đã viết đúng mặt chữ nhưng thiếu hoặc sai dấu tiếng Pháp
               {attempt.mismatchedBaseChars.length > 0
                 ? ` (kiểm tra ký tự: ${attempt.mismatchedBaseChars.join(', ')})`
@@ -44,11 +44,11 @@ export function QuestionFeedback({ question, attempt }: QuestionFeedbackProps) {
         <div
           role="status"
           data-testid="guided-hint-banner"
-          className="flex items-start gap-2.5 rounded-md border border-accent bg-accent-soft p-3.5 text-sm text-ink"
+          className="flex items-start gap-2.5 rounded-md border border-accent/30 bg-accent-soft p-3.5 text-sm text-ink"
         >
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
           <div>
-            <p className="font-semibold text-accent">
+            <p className="font-medium text-accent">
               {attempt.status === 'hint-retry'
                 ? 'Chưa chính xác (Lần 1) — Gợi ý tư duy ngữ pháp để tự sửa:'
                 : 'Gợi ý tư duy ngữ pháp:'}
@@ -62,14 +62,14 @@ export function QuestionFeedback({ question, attempt }: QuestionFeedbackProps) {
         <div
           role="status"
           data-testid="correct-banner"
-          className="flex items-start gap-2.5 rounded-md border border-success bg-success-soft p-3.5 text-sm text-ink"
+          className="flex items-start gap-2.5 rounded-md border border-success/35 bg-success-soft p-3.5 text-sm text-ink"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
           <div>
-            <p className="font-semibold text-success">
+            <p className="font-medium text-success">
               Chính xác — Đáp án: <span className="font-serif">{resolvedAnswerLabel}</span>
             </p>
-            <p className="mt-1 text-ink">{question.explanation}</p>
+            <p className="mt-1 leading-relaxed text-ink">{question.explanation}</p>
           </div>
         </div>
       )}
@@ -78,15 +78,15 @@ export function QuestionFeedback({ question, attempt }: QuestionFeedbackProps) {
         <div
           role="status"
           data-testid="revealed-banner"
-          className="flex items-start gap-2.5 rounded-md border border-danger bg-danger-soft p-3.5 text-sm text-ink"
+          className="flex items-start gap-2.5 rounded-md border border-danger/35 bg-danger-soft p-3.5 text-sm text-ink"
         >
           <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
           <div>
-            <p className="font-semibold text-danger">
+            <p className="font-medium text-danger">
               Chưa đúng sau 2 lần thử — Đáp án chuẩn:{' '}
               <span className="font-serif underline decoration-1">{resolvedAnswerLabel}</span>
             </p>
-            <p className="mt-1 text-ink">{question.explanation}</p>
+            <p className="mt-1 leading-relaxed text-ink">{question.explanation}</p>
             <p className="mt-1 text-xs text-ink-muted">
               Câu này đã được đưa vào Hàng đợi lỗi sai để bạn ôn lại đến khi đạt 2 lần đúng liên tiếp.
             </p>

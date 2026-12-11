@@ -32,10 +32,10 @@ export function PassagePanel({
         return (
           <span
             key={idx}
-            className={`mx-0.5 inline-block rounded border px-1.5 py-0.5 font-serif text-sm font-semibold ${
+            className={`mx-0.5 inline-block rounded border px-1.5 py-0.5 font-serif text-sm font-medium ${
               isCurrent
-                ? 'border-accent bg-accent-soft text-accent'
-                : 'border-success bg-success-soft text-success'
+                ? 'border-accent/40 bg-accent-soft text-accent'
+                : 'border-success/35 bg-success-soft text-success'
             }`}
           >
             ({blankNum}) {filled}
@@ -46,10 +46,10 @@ export function PassagePanel({
       return (
         <span
           key={idx}
-          className={`mx-0.5 inline-block min-w-[3.5rem] rounded border px-1.5 py-0.5 text-center font-mono text-xs ${
+          className={`mx-0.5 inline-block min-w-[3.25rem] border-b px-1 py-0.5 text-center font-mono text-xs ${
             isCurrent
-              ? 'border-accent bg-accent-soft font-semibold text-accent'
-              : 'border-dashed border-ink-muted bg-paper text-ink-muted'
+              ? 'border-b-2 border-accent bg-accent-soft/60 font-medium text-accent'
+              : 'border-dashed border-ink-muted/50 text-ink-muted'
           }`}
         >
           ({blankNum}) ____
@@ -61,16 +61,16 @@ export function PassagePanel({
   return (
     <aside
       aria-label={passage.title}
-      className="rounded-lg border border-border-editorial bg-surface p-4 sm:p-5"
+      className="rounded-lg border border-border-editorial bg-surface p-5 sm:p-6"
     >
-      <div className="border-b border-border-editorial pb-2.5">
-        <h2 className="font-serif text-lg font-semibold text-ink">{passage.title}</h2>
-        <p className="text-xs text-ink-muted">{passage.subtitle}</p>
+      <div className="border-b border-border-subtle pb-3">
+        <h2 className="font-serif text-lg font-medium text-ink">{passage.title}</h2>
+        <p className="mt-0.5 text-xs text-ink-muted">{passage.subtitle}</p>
       </div>
 
       {passage.wordBank && (
-        <div className="mt-3 rounded-md border border-border-editorial bg-paper p-3">
-          <p className="font-mono text-xs font-medium text-ink-muted">
+        <div className="mt-3.5 border-b border-border-subtle pb-3.5">
+          <p className="text-xs text-ink-muted">
             Kho từ cho sẵn (bấm để điền nhanh, mỗi từ dùng 1 lần):
           </p>
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -84,8 +84,8 @@ export function PassagePanel({
                   onClick={() => onSelectWordBankWord?.(word)}
                   className={`rounded border px-2.5 py-1 font-serif text-sm ${
                     isUsed
-                      ? 'border-border-editorial bg-surface-muted text-ink-muted line-through'
-                      : 'border-border-editorial bg-surface text-ink hover:border-accent hover:text-accent'
+                      ? 'border-border-subtle bg-paper text-ink-muted line-through'
+                      : 'border-border-editorial bg-paper text-ink hover:border-accent hover:text-accent'
                   }`}
                 >
                   {word}
@@ -96,7 +96,7 @@ export function PassagePanel({
         </div>
       )}
 
-      <div className="mt-3.5 space-y-3 font-serif text-base leading-relaxed text-ink">
+      <div className="mt-4 space-y-3.5 font-serif text-[1.0625rem] leading-relaxed text-ink">
         {paragraphs.map((p, idx) => (
           <p key={idx}>{renderParagraph(p)}</p>
         ))}

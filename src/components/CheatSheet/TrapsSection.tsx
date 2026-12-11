@@ -15,24 +15,22 @@ export function TrapsSection({
   onToggleCell,
 }: TrapsSectionProps) {
   return (
-    <section aria-labelledby="heading-traps" className="rounded-lg border border-border-editorial bg-surface p-4 sm:p-6">
-      <h2 id="heading-traps" className="font-serif text-xl font-semibold text-ink">
+    <section aria-labelledby="heading-traps" className="rounded-lg border border-border-editorial bg-surface p-5 sm:p-6">
+      <h2 id="heading-traps" className="font-serif text-xl font-medium text-ink">
         3. Ba &ldquo;bẫy&rdquo; ngữ pháp kinh điển trong đề thi
       </h2>
-      <div className="mt-4 space-y-4">
+      <div className="mt-4 divide-y divide-border-subtle">
         {grammar.traps.map((trap, idx) => (
-          <article key={trap.id} className="rounded-md border border-border-editorial bg-paper p-4">
-            <h3 className="font-serif text-lg font-semibold text-ink">
+          <article key={trap.id} className="py-5 first:pt-2 last:pb-1">
+            <h3 className="font-serif text-lg font-medium text-ink">
               {idx + 1}. {trap.title}
             </h3>
             <ul className="mt-2 space-y-1 text-sm text-ink">
               {trap.rules.map((rule) => (
-                <li key={rule} className="font-medium">
-                  • {rule}
-                </li>
+                <li key={rule}>• {rule}</li>
               ))}
             </ul>
-            <div className="mt-2.5">
+            <div className="mt-3">
               <RecallCell
                 cellId={`trap-${trap.id}`}
                 activeRecall={activeRecall}

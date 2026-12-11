@@ -106,18 +106,18 @@ export function PracticeView({ studySet, progress, onCompleteQuestion }: Practic
 
   return (
     <div className="space-y-5">
-      <div className="rounded-lg border border-border-editorial bg-surface p-4">
-        <div className="flex flex-wrap gap-2">
+      <div className="space-y-3 border-b border-border-editorial pb-3.5">
+        <div className="flex flex-wrap gap-1.5">
           {SECTION_META.map((sec) => (
             <button
               key={sec.id}
               type="button"
               onClick={() => handleSelectSection(sec.id)}
               aria-pressed={selectedSection === sec.id}
-              className={`rounded-md border px-3 py-1.5 text-sm font-medium ${
+              className={`rounded-md border px-2.5 py-1.5 text-sm ${
                 selectedSection === sec.id
-                  ? 'border-ink bg-ink text-surface'
-                  : 'border-border-editorial bg-paper text-ink-muted hover:text-ink'
+                  ? 'border-border-editorial bg-surface font-medium text-ink'
+                  : 'border-transparent text-ink-muted hover:text-ink'
               }`}
             >
               {sec.shortLabel} ({sectionCounts[sec.id] ?? 0})
@@ -125,17 +125,17 @@ export function PracticeView({ studySet, progress, onCompleteQuestion }: Practic
           ))}
         </div>
 
-        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-border-editorial pt-3">
-          <p className="font-mono text-xs text-ink-muted">
-            Tiến trình mục này: <strong className="text-ink">{safeIndex + 1}</strong> / {filteredQuestions.length}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="font-mono text-xs tabular-nums text-ink-muted">
+            Tiến trình mục này: <strong className="font-medium text-ink">{safeIndex + 1}</strong> / {filteredQuestions.length}
           </p>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               disabled={safeIndex === 0}
               onClick={handlePrev}
-              className="inline-flex items-center gap-1 rounded border border-border-editorial bg-paper px-2.5 py-1 text-xs font-medium text-ink hover:border-ink disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex items-center gap-1 py-1 text-xs font-medium text-ink-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Trước
@@ -143,7 +143,7 @@ export function PracticeView({ studySet, progress, onCompleteQuestion }: Practic
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-1 rounded border border-border-editorial bg-paper px-2.5 py-1 text-xs font-medium text-ink hover:border-ink"
+              className="inline-flex items-center gap-1 py-1 text-xs font-medium text-ink-muted hover:text-ink"
             >
               Tiếp
               <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -75,7 +75,7 @@ export function MistakeQueueView({
     return (
       <div className="space-y-4">
         {graduatedNotice && (
-          <div role="status" className="flex items-center gap-2.5 rounded-lg border border-success bg-success-soft p-4 text-sm text-ink">
+          <div role="status" className="flex items-center gap-2.5 rounded-lg border border-success/35 bg-success-soft p-4 text-sm text-ink">
             <Award className="h-5 w-5 shrink-0 text-success" aria-hidden="true" />
             <span>{graduatedNotice}</span>
           </div>
@@ -84,8 +84,8 @@ export function MistakeQueueView({
           role="status"
           className="rounded-lg border border-border-editorial bg-surface p-8 text-center"
         >
-          <BookCheck className="mx-auto h-10 w-10 text-success" aria-hidden="true" />
-          <h2 className="mt-3 font-serif text-xl font-semibold text-ink">
+          <BookCheck className="mx-auto h-9 w-9 text-success" aria-hidden="true" />
+          <h2 className="mt-3 font-serif text-xl font-medium text-ink">
             Không có lỗi sai nào trong hàng đợi
           </h2>
           <p className="mt-1.5 text-sm text-ink-muted">
@@ -108,15 +108,15 @@ export function MistakeQueueView({
   return (
     <div className="space-y-5">
       {graduatedNotice && (
-        <div role="status" className="flex items-center gap-2.5 rounded-lg border border-success bg-success-soft p-4 text-sm text-ink">
+        <div role="status" className="flex items-center gap-2.5 rounded-lg border border-success/35 bg-success-soft p-4 text-sm text-ink">
           <Award className="h-5 w-5 shrink-0 text-success" aria-hidden="true" />
           <span>{graduatedNotice}</span>
         </div>
       )}
 
-      <div className="flex flex-col gap-3 rounded-lg border border-border-editorial bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-border-editorial pb-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-serif text-lg font-semibold text-ink">
+          <h2 className="font-serif text-lg font-medium text-ink">
             Ôn lại lỗi sai ({queuedItems.length} câu đang chờ)
           </h2>
           <p className="text-xs text-ink-muted">
@@ -124,21 +124,21 @@ export function MistakeQueueView({
           </p>
         </div>
 
-        <div className="flex items-center gap-3 rounded-md border border-border-editorial bg-paper px-3 py-2">
-          <span className="text-xs font-medium text-ink-muted">Chuỗi đúng liên tiếp:</span>
+        <div className="flex items-center gap-2.5">
+          <span className="text-xs text-ink-muted">Chuỗi đúng liên tiếp:</span>
           <div className="flex items-center gap-1.5" data-testid="mistake-streak">
             {[0, 1].map((slot) => (
               <span
                 key={slot}
                 aria-hidden="true"
-                className={`h-3 w-3 rounded-full border ${
+                className={`h-2.5 w-2.5 rounded-full border ${
                   slot < currentStreak
                     ? 'border-success bg-success'
-                    : 'border-ink-muted bg-surface'
+                    : 'border-ink-muted/60 bg-surface'
                 }`}
               />
             ))}
-            <span className="ml-1 font-mono text-sm font-semibold text-ink">
+            <span className="ml-1 font-mono text-sm font-medium tabular-nums text-ink">
               {currentStreak}/{MISTAKE_MASTERY_TARGET}
             </span>
           </div>
