@@ -4,7 +4,7 @@ import { AppShell, type ActiveTab } from './components/AppShell';
 import { CheatSheetView } from './components/CheatSheet/CheatSheetView';
 import { MistakeQueueView } from './components/MistakeQueue/MistakeQueueView';
 import { PracticeView } from './components/Practice/PracticeView';
-import { getStudySetById, studySets } from './data/frenchData';
+import { allQuestions, combinedGrammar, combinedVocabulary } from './data/frenchData';
 import {
   recordPracticeOutcome,
   type AttemptState,
@@ -14,13 +14,10 @@ import { loadProgress, resetProgress, saveProgress } from './lib/storage';
 import type { StudyQuestion } from './types/french';
 
 export default function App() {
-  const [activeSetId, setActiveSetId] = useState(studySets[0].id);
   const [activeTab, setActiveTab] = useState<ActiveTab>('practice');
   const [progress, setProgress] = useState<StudyProgress>(() => loadProgress());
   const [resetVersion, setResetVersion] = useState(0);
   const [storageFailed, setStorageFailed] = useState(false);
-
-  const activeSet = getStudySetById(activeSetId);
 
   const persistProgress = (next: StudyProgress) => {
     setProgress(next);
@@ -44,25 +41,19 @@ export default function App() {
     setStorageFailed(false);
   };
 
-  const setQuestionIds = useMemo(
-    () => new Set(activeSet.questions.map((q) => q.id)),
-    [activeSet.questions],
-  );
+  const questionIds = useMemo(() => new Set(allQuestions.map((q) => q.id)), []);
   const solvedCount = useMemo(
-    () => progress.solvedIds.filter((id) => setQuestionIds.has(id)).length,
-    [progress.solvedIds, setQuestionIds],
+    () => progress.solvedIds.filter((id) => questionIds.has(id)).length,
+    [progress.solvedIds, questionIds],
   );
   const mistakeCount = Object.keys(progress.mistakeQueue).length;
 
   return (
     <AppShell
-      studySets={studySets}
-      activeSetId={activeSet.id}
-      onSelectSet={setActiveSetId}
       activeTab={activeTab}
       onSelectTab={setActiveTab}
       solvedCount={solvedCount}
-      totalCount={activeSet.questions.length}
+      totalCount={allQuestions.length}
       mistakeCount={mistakeCount}
       onResetProgress={handleResetProgress}
     >
@@ -79,15 +70,19 @@ export default function App() {
         </div>
       )}
 
-      {activeTab === 'cheatsheet' && (
-        <CheatSheetView key={`cs-${activeSet.id}-${resetVersion}`} studySet={activeSet} />
-      )}
       {activeTab === 'practice' && (
         <PracticeView
-          key={`pr-${activeSet.id}-${resetVersion}`}
-          studySet={activeSet}
+          key={`pr-${resetVersion}`}
+          questions={allQuestions}
           progress={progress}
           onCompleteQuestion={handleCompleteGuidedQuestion}
+        />
+      )}
+      {activeTab === 'cheatsheet' && (
+        <CheatSheetView
+          key={`cs-${resetVersion}`}
+          grammar={combinedGrammar}
+          vocabulary={combinedVocabulary}
         />
       )}
       {activeTab === 'mistakes' && (

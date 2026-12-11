@@ -1,15 +1,11 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { BookOpen, CheckCircle2, PenLine, RotateCcw } from 'lucide-react';
-import type { StudySet } from '../types/french';
 
-export type ActiveTab = 'cheatsheet' | 'practice' | 'mistakes';
+export type ActiveTab = 'practice' | 'cheatsheet' | 'mistakes';
 
 const TAB_ORDER: ActiveTab[] = ['practice', 'cheatsheet', 'mistakes'];
 
 interface AppShellProps {
-  studySets: StudySet[];
-  activeSetId: string;
-  onSelectSet: (setId: string) => void;
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
   solvedCount: number;
@@ -20,9 +16,6 @@ interface AppShellProps {
 }
 
 export function AppShell({
-  studySets,
-  activeSetId,
-  onSelectSet,
   activeTab,
   onSelectTab,
   solvedCount,
@@ -33,10 +26,12 @@ export function AppShell({
 }: AppShellProps) {
   const [confirmReset, setConfirmReset] = useState(false);
   const tabRefs = useRef<Record<ActiveTab, HTMLButtonElement | null>>({
-    cheatsheet: null,
     practice: null,
+    cheatsheet: null,
     mistakes: null,
   });
+
+  const unachievedCount = Math.max(0, totalCount - solvedCount);
 
   const handleResetClick = () => {
     if (!confirmReset) {
@@ -80,37 +75,30 @@ export function AppShell({
 
       <header className="border-b border-border-editorial bg-surface">
         <div className="mx-auto max-w-4xl px-4 pt-6 sm:px-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-baseline sm:justify-between">
-            <h1 className="font-serif text-2xl font-medium tracking-tight text-ink sm:text-[1.75rem]">
-              Sổ tay ôn thi cuối kỳ Tiếng Pháp
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-baseline sm:justify-between">
+            <h1 className="font-serif text-xl font-medium tracking-tight text-ink sm:text-2xl">
+              Nội dung ôn tập chỉ dùng để luyện tập tư duy!
             </h1>
 
             <div className="flex flex-wrap items-center gap-4 text-sm">
-              <label className="flex items-center gap-1.5 text-ink-muted">
-                <span>Bộ đề:</span>
-                <select
-                  aria-label="Chọn bộ đề ôn tập"
-                  value={activeSetId}
-                  onChange={(e) => onSelectSet(e.target.value)}
-                  className="min-h-11 rounded border border-border-editorial bg-paper px-2.5 py-1.5 text-base font-medium text-ink focus:border-accent sm:min-h-8 sm:py-1 sm:text-sm"
-                >
-                  {studySets.map((set) => (
-                    <option key={set.id} value={set.id}>
-                      {set.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
               <div
-                className="flex items-center gap-1.5 text-ink-muted"
+                className="flex items-center gap-2 text-ink-muted"
                 aria-label="Tiến độ hoàn thành"
               >
                 <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
-                <span className="font-mono font-medium tabular-nums text-ink">
-                  {solvedCount}/{totalCount}
+                <span>
+                  Đạt:{' '}
+                  <strong className="font-mono font-medium tabular-nums text-success">
+                    {solvedCount}
+                  </strong>
                 </span>
-                <span>câu đạt</span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  Chưa đạt:{' '}
+                  <strong className="font-mono font-medium tabular-nums text-ink">
+                    {unachievedCount}
+                  </strong>
+                </span>
               </div>
 
               {confirmReset ? (

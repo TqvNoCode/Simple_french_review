@@ -1,38 +1,39 @@
 import { useMemo, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import type { StudySet } from '../../types/french';
+import type { GrammarReference, VocabCategory } from '../../types/french';
 import { IrregularVerbsSection } from './IrregularVerbsSection';
 import { TensesTable } from './TensesTable';
 import { TrapsSection } from './TrapsSection';
 import { VocabularySection } from './VocabularySection';
 
 interface CheatSheetViewProps {
-  studySet: StudySet;
+  grammar: GrammarReference;
+  vocabulary: VocabCategory[];
 }
 
 type CheatSheetSection = 'tenses' | 'irregulars' | 'traps' | 'vocabulary';
 
-export function CheatSheetView({ studySet }: CheatSheetViewProps) {
+export function CheatSheetView({ grammar, vocabulary }: CheatSheetViewProps) {
   const [section, setSection] = useState<CheatSheetSection>('tenses');
   const [activeRecall, setActiveRecall] = useState(false);
   const [revealedKeys, setRevealedKeys] = useState<Set<string>>(() => new Set());
 
   const allCellIds = useMemo(() => {
     const ids: string[] = [];
-    for (const row of studySet.grammar.tenses) {
+    for (const row of grammar.tenses) {
       ids.push(`tense-formula-${row.id}`, `tense-kw-${row.id}`);
     }
-    for (const verb of studySet.grammar.futurIrregulars) {
+    for (const verb of grammar.futurIrregulars) {
       ids.push(`futur-stem-${verb.infinitive}`, `futur-ex-${verb.infinitive}`);
     }
     ids.push('imparfait-etre');
-    for (const pp of studySet.grammar.irregularParticiples) {
+    for (const pp of grammar.irregularParticiples) {
       ids.push(`pp-${pp.infinitive}`);
     }
-    for (const trap of studySet.grammar.traps) {
+    for (const trap of grammar.traps) {
       ids.push(`trap-${trap.id}`);
     }
-    for (const cat of studySet.vocabulary) {
+    for (const cat of vocabulary) {
       for (const sg of cat.subGroups) {
         for (const item of sg.items) {
           ids.push(`vocab-${item.id}`);
@@ -40,15 +41,15 @@ export function CheatSheetView({ studySet }: CheatSheetViewProps) {
       }
     }
     return ids;
-  }, [studySet]);
+  }, [grammar, vocabulary]);
 
   const totalVocab = useMemo(
     () =>
-      studySet.vocabulary.reduce(
+      vocabulary.reduce(
         (acc, cat) => acc + cat.subGroups.reduce((s, sg) => s + sg.items.length, 0),
         0,
       ),
-    [studySet],
+    [vocabulary],
   );
 
   const handleToggleCell = (cellId: string) => {
@@ -139,7 +140,7 @@ export function CheatSheetView({ studySet }: CheatSheetViewProps) {
 
       {section === 'tenses' && (
         <TensesTable
-          grammar={studySet.grammar}
+          grammar={grammar}
           activeRecall={activeRecall}
           revealedKeys={revealedKeys}
           onToggleCell={handleToggleCell}
@@ -147,7 +148,7 @@ export function CheatSheetView({ studySet }: CheatSheetViewProps) {
       )}
       {section === 'irregulars' && (
         <IrregularVerbsSection
-          grammar={studySet.grammar}
+          grammar={grammar}
           activeRecall={activeRecall}
           revealedKeys={revealedKeys}
           onToggleCell={handleToggleCell}
@@ -155,7 +156,7 @@ export function CheatSheetView({ studySet }: CheatSheetViewProps) {
       )}
       {section === 'traps' && (
         <TrapsSection
-          grammar={studySet.grammar}
+          grammar={grammar}
           activeRecall={activeRecall}
           revealedKeys={revealedKeys}
           onToggleCell={handleToggleCell}
@@ -163,7 +164,7 @@ export function CheatSheetView({ studySet }: CheatSheetViewProps) {
       )}
       {section === 'vocabulary' && (
         <VocabularySection
-          categories={studySet.vocabulary}
+          categories={vocabulary}
           activeRecall={activeRecall}
           revealedKeys={revealedKeys}
           onToggleCell={handleToggleCell}

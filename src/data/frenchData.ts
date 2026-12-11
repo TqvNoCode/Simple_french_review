@@ -1,9 +1,28 @@
-import type { ExerciseSectionId, PassageData, StudyQuestion, StudySet } from '../types/french';
+import type {
+  ExerciseSectionId,
+  GrammarReference,
+  PassageData,
+  StudyQuestion,
+  StudySet,
+  VocabCategory,
+} from '../types/french';
 import { ex1Set } from './sets/ex1';
 
 export const studySets: StudySet[] = [ex1Set];
 
 export const allQuestions: StudyQuestion[] = studySets.flatMap((set) => set.questions);
+
+export const combinedGrammar: GrammarReference = {
+  tenses: studySets.flatMap((set) => set.grammar.tenses),
+  futurGeneralRule: studySets[0].grammar.futurGeneralRule,
+  futurIrregulars: studySets.flatMap((set) => set.grammar.futurIrregulars),
+  imparfaitSpecial: studySets[0].grammar.imparfaitSpecial,
+  passeComposeEtre: studySets[0].grammar.passeComposeEtre,
+  irregularParticiples: studySets.flatMap((set) => set.grammar.irregularParticiples),
+  traps: studySets.flatMap((set) => set.grammar.traps),
+};
+
+export const combinedVocabulary: VocabCategory[] = studySets.flatMap((set) => set.vocabulary);
 
 export const SECTION_META: Array<{ id: ExerciseSectionId | 'all'; label: string; shortLabel: string }> = [
   { id: 'all', label: 'Tất cả bài tập', shortLabel: 'Tất cả' },
@@ -14,10 +33,6 @@ export const SECTION_META: Array<{ id: ExerciseSectionId | 'all'; label: string;
   { id: 'b4', label: 'Bài 4 · Điền từ đoạn văn', shortLabel: 'Bài 4' },
   { id: 'b5', label: 'Bài 5 · Tìm & sửa lỗi sai', shortLabel: 'Bài 5' },
 ];
-
-export function getStudySetById(setId: string): StudySet {
-  return studySets.find((s) => s.id === setId) ?? studySets[0];
-}
 
 export function getPassageById(passageId?: string): PassageData | undefined {
   if (!passageId) return undefined;

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Shuffle } from 'lucide-react';
 import { getPassageById, SECTION_META } from '../../data/frenchData';
 import {
   createAttemptState,
@@ -9,26 +9,29 @@ import {
   type AttemptState,
   type StudyProgress,
 } from '../../lib/practiceEngine';
-import type { ExerciseSectionId, StudyQuestion, StudySet } from '../../types/french';
+import { shuffleArray } from '../../lib/shuffle';
+import type { ExerciseSectionId, StudyQuestion } from '../../types/french';
 import { PassagePanel } from './PassagePanel';
 import { QuestionCard } from './QuestionCard';
+import { StatsTable } from './StatsTable';
 
 interface PracticeViewProps {
-  studySet: StudySet;
+  questions: readonly StudyQuestion[];
   progress: StudyProgress;
   onCompleteQuestion: (question: StudyQuestion, attempt: AttemptState) => void;
 }
 
-export function PracticeView({ studySet, progress, onCompleteQuestion }: PracticeViewProps) {
+export function PracticeView({ questions, progress, onCompleteQuestion }: PracticeViewProps) {
+  const [shuffledPool, setShuffledPool] = useState<StudyQuestion[]>(() => shuffleArray(questions));
   const [selectedSection, setSelectedSection] = useState<ExerciseSectionId | 'all'>('all');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [attemptsByQuestion, setAttemptsByQuestion] = useState<Record<string, AttemptState>>({});
   const [inputsByQuestion, setInputsByQuestion] = useState<Record<string, string>>({});
 
   const filteredQuestions = useMemo(() => {
-    if (selectedSection === 'all') return studySet.questions;
-    return studySet.questions.filter((q) => q.sectionId === selectedSection);
-  }, [selectedSection, studySet.questions]);
+    if (selectedSection === 'all') return shuffledPool;
+    return shuffledPool.filter((q) => q.sectionId === selectedSection);
+  }, [selectedSection, shuffledPool]);
 
   const safeIndex = Math.min(currentIndex, Math.max(0, filteredQuestions.length - 1));
   const currentQuestion = filteredQuestions[safeIndex];
@@ -42,7 +45,7 @@ export function PracticeView({ studySet, progress, onCompleteQuestion }: Practic
   const filledAnswersForPassage = useMemo(() => {
     const map: Record<number, string> = {};
     if (!passage) return map;
-    for (const q of studySet.questions) {
+    for (const q of questions) {
       if (q.passageId === passage.id && q.blankNumber !== undefined) {
         const stored = progress.userAnswers[q.id];
         if (stored) {
@@ -51,15 +54,15 @@ export function PracticeView({ studySet, progress, onCompleteQuestion }: Practic
       }
     }
     return map;
-  }, [passage, progress.userAnswers, studySet.questions]);
+  }, [passage, progress.userAnswers, questions]);
 
   const sectionCounts = useMemo(() => {
-    const counts: Record<string, number> = { all: studySet.questions.length };
-    for (const q of studySet.questions) {
+    const counts: Record<string, number> = { all: questions.length };
+    for (const q of questions) {
       counts[q.sectionId] = (counts[q.sectionId] ?? 0) + 1;
     }
     return counts;
-  }, [studySet.questions]);
+  }, [questions]);
 
   if (!currentQuestion) {
     return null;
@@ -67,6 +70,11 @@ export function PracticeView({ studySet, progress, onCompleteQuestion }: Practic
 
   const handleSelectSection = (sec: ExerciseSectionId | 'all') => {
     setSelectedSection(sec);
+    setCurrentIndex(0);
+  };
+
+  const handleReshuffle = () => {
+    setShuffledPool(shuffleArray(questions));
     setCurrentIndex(0);
   };
 
@@ -106,7 +114,7 @@ export function PracticeView({ studySet, progress, onCompleteQuestion }: Practic
 
   return (
     <div className="space-y-5">
-      <div className="space-y-3 border-b border-border-editorial pb-3.5">
+      <div className="print-hide space-y-3 border-b border-border-editorial pb-3.5">
         <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           {SECTION_META.map((sec) => (
             <button
@@ -127,10 +135,18 @@ export function PracticeView({ studySet, progress, onCompleteQuestion }: Practic
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-mono text-xs tabular-nums text-ink-muted">
-            Tiến trình mục này: <strong className="font-medium text-ink">{safeIndex + 1}</strong> / {filteredQuestions.length}
+            Câu ngẫu nhiên: <strong className="font-medium text-ink">{safeIndex + 1}</strong> / {filteredQuestions.length}
           </p>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleReshuffle}
+              className="inline-flex min-h-11 items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink sm:min-h-8 sm:px-1.5 sm:py-1"
+            >
+              <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+              Trộn lại
+            </button>
             <button
               type="button"
               disabled={safeIndex === 0}
@@ -175,6 +191,8 @@ export function PracticeView({ studySet, progress, onCompleteQuestion }: Practic
         onNext={handleNext}
         nextLabel={safeIndex < filteredQuestions.length - 1 ? 'Câu tiếp theo' : 'Quay lại câu đầu'}
       />
+
+      <StatsTable questions={questions} progress={progress} />
     </div>
   );
 }
