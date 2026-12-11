@@ -1,5 +1,7 @@
 export type ExerciseSectionId = 'b1' | 'b2' | 'b3a' | 'b3b' | 'b4' | 'b5';
 
+export type PracticeCategoryId = 'all' | 'mcq' | 'fill' | 'error-correction';
+
 export type QuestionType = 'mcq' | 'conjugation' | 'fill-blank' | 'error-correction';
 
 export interface TenseComparisonRow {

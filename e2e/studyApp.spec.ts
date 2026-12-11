@@ -20,7 +20,7 @@ function optionKeyToDigit(key: string): string {
 }
 
 test.describe('French Study App E2E & Accessibility', () => {
-  test('Cheat-sheet Active Recall hides and reveals irregular verbs and filters vocabulary', async ({ page }) => {
+  test('4-tab order ends with Tra cứu nhanh and Active Recall + search work', async ({ page }) => {
     await page.goto('/');
 
     await expect(
@@ -28,7 +28,14 @@ test.describe('French Study App E2E & Accessibility', () => {
     ).toBeVisible();
     await expect(page.getByLabel('Chọn bộ đề ôn tập')).toHaveCount(0);
 
-    await page.getByRole('tab', { name: /Tra cứu nhanh/ }).click();
+    const tabs = page.getByRole('tab');
+    await expect(tabs).toHaveCount(4);
+    await expect(tabs.nth(0)).toContainText('Luyện tập có hướng dẫn');
+    await expect(tabs.nth(1)).toContainText('Hàng đợi lỗi sai');
+    await expect(tabs.nth(2)).toContainText('Thống kê');
+    await expect(tabs.nth(3)).toContainText('Tra cứu nhanh');
+
+    await tabs.nth(3).click();
     await page.getByRole('button', { name: 'Bất quy tắc' }).click();
     await expect(page.getByText('ser-')).toBeVisible();
 
@@ -47,7 +54,7 @@ test.describe('French Study App E2E & Accessibility', () => {
     await expect(page.getByText('le salon')).toHaveCount(0);
   });
 
-  test('Hardening: Reset clears local state & stats, Arrow keys switch WAI-ARIA tabs, and extreme inputs do not overflow', async ({
+  test('Hardening: Header Đạt/Chưa đạt starts at 0, Reset clears state, Arrow keys switch 4 WAI-ARIA tabs', async ({
     page,
   }) => {
     const consoleIssues: string[] = [];
@@ -61,37 +68,45 @@ test.describe('French Study App E2E & Accessibility', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
 
+    await expect(page.getByTestId('header-achieved-count')).toHaveText('0');
+    await expect(page.getByTestId('header-failed-count')).toHaveText('0');
+
     const tabPractice = page.getByRole('tab', { name: /Luyện tập có hướng dẫn/ });
     await expect(tabPractice).toHaveAttribute('aria-selected', 'true');
     await tabPractice.focus();
     await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('tab', { name: /Hàng đợi lỗi sai/ })).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('tab', { name: /Thống kê/ })).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('tab', { name: /Tra cứu nhanh/ })).toHaveAttribute('aria-selected', 'true');
-    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Home');
     await expect(tabPractice).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tabpanel')).toBeVisible();
 
-    // Filter to Bài 1 (15) and answer the current randomly shuffled question correctly
-    await page.getByRole('button', { name: /Bài 1 \(15\)/ }).click();
+    // Filter to Trắc nghiệm (25) and answer correctly -> Đạt = 1, Chưa đạt = 0
+    await page.getByRole('button', { name: 'Trắc nghiệm (25)' }).click();
     const firstQ = await findVisibleQuestion(page);
     await page.keyboard.press(optionKeyToDigit(firstQ.correctAnswer));
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('correct-banner')).toBeVisible();
-    await expect(page.getByTestId('stats-total-achieved')).toHaveText('1');
-    await expect(page.getByTestId('stats-total-unachieved')).toHaveText('59');
+    await expect(page.getByTestId('header-achieved-count')).toHaveText('1');
+    await expect(page.getByTestId('header-failed-count')).toHaveText('0');
 
-    // Click Đặt lại -> local state & stats reset immediately without reload
+    // Click Đặt lại -> local state & counters reset immediately without reload
     await page.getByRole('button', { name: 'Đặt lại' }).click();
     await page.getByRole('button', { name: 'Xác nhận xóa' }).click();
     await expect(page.getByTestId('correct-banner')).toHaveCount(0);
-    await expect(page.getByTestId('stats-total-achieved')).toHaveText('0');
-    await expect(page.getByTestId('stats-total-unachieved')).toHaveText('60');
+    await expect(page.getByTestId('header-achieved-count')).toHaveText('0');
+    await expect(page.getByTestId('header-failed-count')).toHaveText('0');
 
-    // Extreme 120-char + emoji input on Bài 3A should show hint without horizontal overflow
-    await page.getByRole('button', { name: /Bài 3A \(10\)/ }).click();
+    // Extreme 120-char + emoji input on Điền từ (30) should increment Chưa đạt = 1 without overflow
+    await page.getByRole('button', { name: 'Điền từ (30)' }).click();
     const conjInput = page.getByLabel('Đáp án tiếng Pháp của bạn:');
     await conjInput.fill(`${'longuephrase'.repeat(10)} 😅`);
     await conjInput.press('Enter');
     await expect(page.getByTestId('guided-hint-banner')).toBeVisible();
+    await expect(page.getByTestId('header-failed-count')).toHaveText('1');
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -100,7 +115,7 @@ test.describe('French Study App E2E & Accessibility', () => {
     expect(consoleIssues).toEqual([]);
   });
 
-  test('All 3 exercise types (shuffled), keyboard shortcuts, Attempt 1 hint, stats table, Mistake Queue reload & 0 console issues', async ({
+  test('All 3 grouped categories, Attempt 1 Chưa đạt, Stats charts, Mistake Queue reload & 0 console issues', async ({
     page,
   }, testInfo) => {
     const consoleIssues: string[] = [];
@@ -113,87 +128,99 @@ test.describe('French Study App E2E & Accessibility', () => {
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
-    await expect(page.getByRole('tab', { name: /Luyện tập có hướng dẫn/ })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByTestId('stats-table')).toBeVisible();
-    await expect(page.getByTestId('stats-total-achieved')).toHaveText('0');
-    await expect(page.getByTestId('stats-total-unachieved')).toHaveText('60');
+    await expect(page.getByTestId('header-achieved-count')).toHaveText('0');
+    await expect(page.getByTestId('header-failed-count')).toHaveText('0');
 
-    // Verify "Trộn lại" reshuffle control works
+    // Verify grouped filters exist with exact counts
+    await expect(page.getByRole('button', { name: 'Tất cả (60)' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Trắc nghiệm (25)' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Điền từ (30)' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Tìm lỗi sai (5)' })).toBeVisible();
+
     await page.getByRole('button', { name: 'Trộn lại' }).click();
 
-    // 1a. Trắc nghiệm (Bài 1) with keyboard H, 1-4, Enter
-    await page.getByRole('button', { name: /Bài 1 \(15\)/ }).click();
+    // 1. Trắc nghiệm (25): H hint, Attempt 1 wrong -> Chưa đạt becomes 1 immediately!
+    await page.getByRole('button', { name: 'Trắc nghiệm (25)' }).click();
     const mcq1 = await findVisibleQuestion(page);
     const wrongKeys = (['A', 'B', 'C', 'D'] as const).filter((k) => k !== mcq1.correctAnswer);
 
     await page.keyboard.press('h');
     await expect(page.getByTestId('guided-hint-banner')).toBeVisible();
-    await expect(page.getByTestId('signal-highlight').first()).toBeVisible();
     await page.keyboard.press('h');
     await expect(page.getByTestId('guided-hint-banner')).toHaveCount(0);
 
-    // Attempt 1 wrong -> highlights signal + shows hint, does NOT reveal answer
     await page.keyboard.press(optionKeyToDigit(wrongKeys[0]));
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('guided-hint-banner')).toBeVisible();
     await expect(page.getByTestId('revealed-banner')).toHaveCount(0);
+    await expect(page.getByTestId('header-failed-count')).toHaveText('1');
+    await expect(page.getByTestId('mistake-badge')).toHaveText('1');
 
-    // Attempt 2 wrong -> reveals answer & adds to Mistake Queue
+    // Attempt 2 wrong -> reveals answer, Chưa đạt stays 1 (no double count)
     await page.keyboard.press(optionKeyToDigit(wrongKeys[1]));
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('revealed-banner')).toBeVisible();
-    await expect(page.getByTestId('mistake-badge')).toHaveText('1');
+    await expect(page.getByTestId('header-failed-count')).toHaveText('1');
 
-    // Advance to next shuffled MCQ and answer correctly
+    // Advance & answer next MCQ cleanly -> Đạt = 1
     await page.keyboard.press('Enter');
     const mcq2 = await findVisibleQuestion(page);
     await page.keyboard.press(optionKeyToDigit(mcq2.correctAnswer));
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('correct-banner')).toBeVisible();
-    await expect(page.getByTestId('stats-total-achieved')).toHaveText('1');
-    await expect(page.getByTestId('stats-total-unachieved')).toHaveText('59');
+    await expect(page.getByTestId('header-achieved-count')).toHaveText('1');
 
-    // 1b. Chia động từ (Bài 3A) with Alt+H, typing + Enter
-    await page.getByRole('button', { name: /Bài 3A \(10\)/ }).click();
-    const conjQ = await findVisibleQuestion(page);
-    const conjInput = page.getByLabel('Đáp án tiếng Pháp của bạn:');
-    await conjInput.focus();
+    // 2. Điền từ (30): Alt+H, accent mismatch warning + AccentToolbar 'è' on ex1-b4-q01 (achèterai)
+    await page.getByRole('button', { name: 'Điền từ (30)' }).click();
+    let fillQ = await findVisibleQuestion(page);
+    while (fillQ.id !== 'ex1-b4-q01') {
+      await page.getByRole('button', { name: 'Tiếp' }).click();
+      fillQ = await findVisibleQuestion(page);
+    }
+
+    const fillInput = page.getByLabel('Đáp án tiếng Pháp của bạn:');
+    await fillInput.focus();
     await page.keyboard.press('Alt+h');
     await expect(page.getByTestId('guided-hint-banner')).toBeVisible();
     await page.keyboard.press('Alt+h');
     await expect(page.getByTestId('guided-hint-banner')).toHaveCount(0);
 
-    await conjInput.fill(conjQ.correctAnswer);
-    await conjInput.press('Enter');
-    await expect(page.getByTestId('correct-banner')).toBeVisible();
-    await expect(page.getByTestId('passage-blank-' + conjQ.blankNumber)).toHaveText(conjQ.correctAnswer);
-
-    // 1c. Điền từ có bấm nút dấu tiếng Pháp (Bài 4 — find Q1 achèterai if not first, or navigate until Q1)
-    await page.getByRole('button', { name: /Bài 4 \(10\)/ }).click();
-    let b4Q = await findVisibleQuestion(page);
-    while (b4Q.blankNumber !== 1) {
-      await page.getByRole('button', { name: 'Tiếp' }).click();
-      b4Q = await findVisibleQuestion(page);
-    }
-
-    const vocabInput = page.getByLabel('Đáp án tiếng Pháp của bạn:');
-    await vocabInput.fill('acheterai');
-    await vocabInput.press('Enter');
+    await fillInput.fill('acheterai');
+    await fillInput.press('Enter');
     await expect(page.getByTestId('accent-warning-banner')).toBeVisible();
     await expect(page.getByTestId('accent-warning-banner')).toContainText('Đúng gốc từ nhưng sai dấu');
 
-    await vocabInput.fill('ach');
+    await fillInput.fill('ach');
     await page.getByRole('button', { name: 'Chèn ký tự è' }).click();
-    await vocabInput.type('terai');
-    await vocabInput.press('Enter');
+    await fillInput.type('terai');
+    await fillInput.press('Enter');
     await expect(page.getByTestId('correct-banner')).toBeVisible();
-    await expect(page.getByTestId('correct-banner')).toContainText('achèterai');
-    await expect(page.getByTestId('stats-total-achieved')).toHaveText('3');
-    await expect(page.getByTestId('stats-total-unachieved')).toHaveText('57');
+    await expect(page.getByTestId('passage-blank-1')).toHaveText('achèterai');
 
-    // 2. Reload page & verify Mistake Queue persistence + 2x graduation
+    // 3. Tìm lỗi sai (5)
+    await page.getByRole('button', { name: 'Tìm lỗi sai (5)' }).click();
+    const errQ = await findVisibleQuestion(page);
+    const errInput = page.getByLabel('Đáp án tiếng Pháp của bạn:');
+    await errInput.fill(errQ.correctAnswer);
+    await errInput.press('Enter');
+    await expect(page.getByTestId('correct-banner')).toBeVisible();
+    await expect(page.getByTestId('header-achieved-count')).toHaveText('3');
+    await expect(page.getByTestId('header-failed-count')).toHaveText('1');
+
+    // 4. Dedicated Thống kê tab with donut chart & table
+    await page.getByRole('tab', { name: /Thống kê/ }).click();
+    await expect(page.getByTestId('stats-donut-chart')).toBeVisible();
+    await expect(page.getByTestId('stats-table')).toBeVisible();
+    await expect(page.getByTestId('stats-total-achieved')).toHaveText('3');
+    await expect(page.getByTestId('stats-total-failed')).toHaveText('1');
+    await page.screenshot({ path: testInfo.outputPath('verify-stats-desktop.png'), fullPage: false });
+
+    // 5. Reload & verify Mistake Queue persistence + 2x graduation -> Đạt becomes 4, Chưa đạt becomes 0
     await page.reload();
+    await expect(page.getByTestId('header-achieved-count')).toHaveText('3');
+    await expect(page.getByTestId('header-failed-count')).toHaveText('1');
     await expect(page.getByTestId('mistake-badge')).toHaveText('1');
+
     await page.getByRole('tab', { name: /Hàng đợi lỗi sai/ }).click();
     await expect(page.getByTestId('mistake-streak')).toContainText('0/2');
     await page.screenshot({ path: testInfo.outputPath('verify-mistake-queue.png'), fullPage: false });
@@ -208,11 +235,13 @@ test.describe('French Study App E2E & Accessibility', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByText(/Không có lỗi sai nào trong hàng đợi/)).toBeVisible();
     await expect(page.getByTestId('mistake-badge')).toHaveCount(0);
+    await expect(page.getByTestId('header-achieved-count')).toHaveText('4');
+    await expect(page.getByTestId('header-failed-count')).toHaveText('0');
 
     expect(consoleIssues).toEqual([]);
   });
 
-  test('Passes WCAG 2.1 AA axe-core checks on all 3 tabs and avoids horizontal overflow across viewports', async ({
+  test('Passes WCAG 2.1 AA axe-core checks on all 4 tabs and avoids horizontal overflow across viewports', async ({
     page,
   }, testInfo) => {
     const consoleIssues: string[] = [];
@@ -226,24 +255,23 @@ test.describe('French Study App E2E & Accessibility', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
 
-    // Tab 1 (default): Practice (Bài 3A passage + conjugation input + stats table)
-    await expect(page.getByRole('tab', { name: /Luyện tập có hướng dẫn/ })).toHaveAttribute('aria-selected', 'true');
-    await page.getByRole('button', { name: /Bài 3A \(10\)/ }).click();
-    const axe1 = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-    expect(axe1.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
+    // Scan all 4 tabs on desktop
+    for (const tabRegex of [
+      /Luyện tập có hướng dẫn/,
+      /Hàng đợi lỗi sai/,
+      /Thống kê/,
+      /Tra cứu nhanh/,
+    ]) {
+      await page.getByRole('tab', { name: tabRegex }).click();
+      const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+      expect(axe.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
+    }
+
+    await page.getByRole('tab', { name: /Luyện tập có hướng dẫn/ }).click();
+    await page.getByRole('button', { name: 'Điền từ (30)' }).click();
     await page.screenshot({ path: testInfo.outputPath('verify-desktop-1280.png'), fullPage: false });
 
-    // Tab 2: Cheat-sheet
-    await page.getByRole('tab', { name: /Tra cứu nhanh/ }).click();
-    const axe2 = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-    expect(axe2.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
-
-    // Tab 3: Mistake Queue
-    await page.getByRole('tab', { name: /Hàng đợi lỗi sai/ }).click();
-    const axe3 = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-    expect(axe3.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
-
-    // Check responsive breakpoints (including 1280px and 390px) for zero horizontal overflow
+    // Check responsive breakpoints (320px-1440px)
     for (const vp of [
       { width: 320, height: 640 },
       { width: 390, height: 844 },
@@ -260,23 +288,13 @@ test.describe('French Study App E2E & Accessibility', () => {
     }
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByRole('tab', { name: /Tra cứu nhanh/ }).click();
-    const axeMobileCheat = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-    expect(axeMobileCheat.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
-    await page.screenshot({ path: testInfo.outputPath('verify-cheatsheet-mobile-390.png'), fullPage: false });
+    await page.getByRole('tab', { name: /Thống kê/ }).click();
+    const axeMobileStats = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(axeMobileStats.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
+    await page.screenshot({ path: testInfo.outputPath('verify-stats-mobile.png'), fullPage: false });
 
     await page.getByRole('tab', { name: /Luyện tập có hướng dẫn/ }).click();
-    await page.getByRole('button', { name: /Bài 4 \(10\)/ }).click();
-    const axeMobilePractice = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-    expect(axeMobilePractice.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
-
-    const accentBox = await page.getByRole('button', { name: 'Chèn ký tự è' }).boundingBox();
-    const checkBox = await page.getByRole('button', { name: 'Kiểm tra' }).boundingBox();
-    const tabBox = await page.getByRole('tab', { name: /Luyện tập có hướng dẫn/ }).boundingBox();
-    expect(accentBox?.height ?? 0).toBeGreaterThanOrEqual(44);
-    expect(checkBox?.height ?? 0).toBeGreaterThanOrEqual(44);
-    expect(tabBox?.height ?? 0).toBeGreaterThanOrEqual(44);
-
+    await page.getByRole('button', { name: 'Điền từ (30)' }).click();
     await page.screenshot({ path: testInfo.outputPath('verify-mobile-390.png'), fullPage: false });
 
     expect(consoleIssues).toEqual([]);

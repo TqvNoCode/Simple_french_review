@@ -1,15 +1,15 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { BookOpen, CheckCircle2, PenLine, RotateCcw } from 'lucide-react';
+import { BarChart3, BookOpen, CheckCircle2, PenLine, RotateCcw, XCircle } from 'lucide-react';
 
-export type ActiveTab = 'practice' | 'cheatsheet' | 'mistakes';
+export type ActiveTab = 'practice' | 'mistakes' | 'stats' | 'cheatsheet';
 
-const TAB_ORDER: ActiveTab[] = ['practice', 'cheatsheet', 'mistakes'];
+const TAB_ORDER: ActiveTab[] = ['practice', 'mistakes', 'stats', 'cheatsheet'];
 
 interface AppShellProps {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
   solvedCount: number;
-  totalCount: number;
+  failedCount: number;
   mistakeCount: number;
   onResetProgress: () => void;
   children: ReactNode;
@@ -19,7 +19,7 @@ export function AppShell({
   activeTab,
   onSelectTab,
   solvedCount,
-  totalCount,
+  failedCount,
   mistakeCount,
   onResetProgress,
   children,
@@ -27,11 +27,10 @@ export function AppShell({
   const [confirmReset, setConfirmReset] = useState(false);
   const tabRefs = useRef<Record<ActiveTab, HTMLButtonElement | null>>({
     practice: null,
-    cheatsheet: null,
     mistakes: null,
+    stats: null,
+    cheatsheet: null,
   });
-
-  const unachievedCount = Math.max(0, totalCount - solvedCount);
 
   const handleResetClick = () => {
     if (!confirmReset) {
@@ -82,22 +81,32 @@ export function AppShell({
 
             <div className="flex flex-wrap items-center gap-4 text-sm">
               <div
-                className="flex items-center gap-2 text-ink-muted"
+                className="flex items-center gap-3"
                 aria-label="Tiến độ hoàn thành"
               >
-                <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
-                <span>
-                  Đạt:{' '}
-                  <strong className="font-mono font-medium tabular-nums text-success">
-                    {solvedCount}
-                  </strong>
+                <span className="inline-flex items-center gap-1.5 text-ink-muted">
+                  <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
+                  <span>
+                    Đạt:{' '}
+                    <strong
+                      data-testid="header-achieved-count"
+                      className="font-mono font-medium tabular-nums text-success"
+                    >
+                      {solvedCount}
+                    </strong>
+                  </span>
                 </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  Chưa đạt:{' '}
-                  <strong className="font-mono font-medium tabular-nums text-ink">
-                    {unachievedCount}
-                  </strong>
+                <span className="inline-flex items-center gap-1.5 text-ink-muted">
+                  <XCircle className="h-4 w-4 text-danger" aria-hidden="true" />
+                  <span>
+                    Chưa đạt:{' '}
+                    <strong
+                      data-testid="header-failed-count"
+                      className="font-mono font-medium tabular-nums text-danger"
+                    >
+                      {failedCount}
+                    </strong>
+                  </span>
                 </span>
               </div>
 
@@ -160,27 +169,6 @@ export function AppShell({
 
               <button
                 ref={(el) => {
-                  tabRefs.current.cheatsheet = el;
-                }}
-                type="button"
-                role="tab"
-                id="tab-cheatsheet"
-                aria-controls="panel-cheatsheet"
-                aria-selected={activeTab === 'cheatsheet'}
-                tabIndex={activeTab === 'cheatsheet' ? 0 : -1}
-                onClick={() => onSelectTab('cheatsheet')}
-                className={`-mb-px inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 pb-2.5 text-xs sm:min-h-0 sm:pb-3 sm:text-sm ${
-                  activeTab === 'cheatsheet'
-                    ? 'border-accent font-medium text-ink'
-                    : 'border-transparent text-ink-muted hover:text-ink'
-                }`}
-              >
-                <BookOpen className="hidden h-4 w-4 sm:inline-block" aria-hidden="true" />
-                Tra cứu nhanh
-              </button>
-
-              <button
-                ref={(el) => {
                   tabRefs.current.mistakes = el;
                 }}
                 type="button"
@@ -206,6 +194,48 @@ export function AppShell({
                     {mistakeCount}
                   </span>
                 )}
+              </button>
+
+              <button
+                ref={(el) => {
+                  tabRefs.current.stats = el;
+                }}
+                type="button"
+                role="tab"
+                id="tab-stats"
+                aria-controls="panel-stats"
+                aria-selected={activeTab === 'stats'}
+                tabIndex={activeTab === 'stats' ? 0 : -1}
+                onClick={() => onSelectTab('stats')}
+                className={`-mb-px inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 pb-2.5 text-xs sm:min-h-0 sm:pb-3 sm:text-sm ${
+                  activeTab === 'stats'
+                    ? 'border-accent font-medium text-ink'
+                    : 'border-transparent text-ink-muted hover:text-ink'
+                }`}
+              >
+                <BarChart3 className="hidden h-4 w-4 sm:inline-block" aria-hidden="true" />
+                Thống kê
+              </button>
+
+              <button
+                ref={(el) => {
+                  tabRefs.current.cheatsheet = el;
+                }}
+                type="button"
+                role="tab"
+                id="tab-cheatsheet"
+                aria-controls="panel-cheatsheet"
+                aria-selected={activeTab === 'cheatsheet'}
+                tabIndex={activeTab === 'cheatsheet' ? 0 : -1}
+                onClick={() => onSelectTab('cheatsheet')}
+                className={`-mb-px inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 pb-2.5 text-xs sm:min-h-0 sm:pb-3 sm:text-sm ${
+                  activeTab === 'cheatsheet'
+                    ? 'border-accent font-medium text-ink'
+                    : 'border-transparent text-ink-muted hover:text-ink'
+                }`}
+              >
+                <BookOpen className="hidden h-4 w-4 sm:inline-block" aria-hidden="true" />
+                Tra cứu nhanh
               </button>
             </div>
           </nav>

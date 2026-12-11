@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Shuffle } from 'lucide-react';
-import { getPassageById, SECTION_META } from '../../data/frenchData';
+import { getPassageById, getPracticeCategory, PRACTICE_CATEGORY_META } from '../../data/frenchData';
 import {
   createAttemptState,
   isResolvedStatus,
@@ -10,28 +10,27 @@ import {
   type StudyProgress,
 } from '../../lib/practiceEngine';
 import { shuffleArray } from '../../lib/shuffle';
-import type { ExerciseSectionId, StudyQuestion } from '../../types/french';
+import type { PracticeCategoryId, StudyQuestion } from '../../types/french';
 import { PassagePanel } from './PassagePanel';
 import { QuestionCard } from './QuestionCard';
-import { StatsTable } from './StatsTable';
 
 interface PracticeViewProps {
   questions: readonly StudyQuestion[];
   progress: StudyProgress;
-  onCompleteQuestion: (question: StudyQuestion, attempt: AttemptState) => void;
+  onRecordAttempt: (question: StudyQuestion, attempt: AttemptState) => void;
 }
 
-export function PracticeView({ questions, progress, onCompleteQuestion }: PracticeViewProps) {
+export function PracticeView({ questions, progress, onRecordAttempt }: PracticeViewProps) {
   const [shuffledPool, setShuffledPool] = useState<StudyQuestion[]>(() => shuffleArray(questions));
-  const [selectedSection, setSelectedSection] = useState<ExerciseSectionId | 'all'>('all');
+  const [selectedCategory, setSelectedCategory] = useState<PracticeCategoryId>('all');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [attemptsByQuestion, setAttemptsByQuestion] = useState<Record<string, AttemptState>>({});
   const [inputsByQuestion, setInputsByQuestion] = useState<Record<string, string>>({});
 
   const filteredQuestions = useMemo(() => {
-    if (selectedSection === 'all') return shuffledPool;
-    return shuffledPool.filter((q) => q.sectionId === selectedSection);
-  }, [selectedSection, shuffledPool]);
+    if (selectedCategory === 'all') return shuffledPool;
+    return shuffledPool.filter((q) => getPracticeCategory(q) === selectedCategory);
+  }, [selectedCategory, shuffledPool]);
 
   const safeIndex = Math.min(currentIndex, Math.max(0, filteredQuestions.length - 1));
   const currentQuestion = filteredQuestions[safeIndex];
@@ -56,10 +55,16 @@ export function PracticeView({ questions, progress, onCompleteQuestion }: Practi
     return map;
   }, [passage, progress.userAnswers, questions]);
 
-  const sectionCounts = useMemo(() => {
-    const counts: Record<string, number> = { all: questions.length };
+  const categoryCounts = useMemo(() => {
+    const counts: Record<PracticeCategoryId, number> = {
+      all: questions.length,
+      mcq: 0,
+      fill: 0,
+      'error-correction': 0,
+    };
     for (const q of questions) {
-      counts[q.sectionId] = (counts[q.sectionId] ?? 0) + 1;
+      const cat = getPracticeCategory(q);
+      counts[cat] += 1;
     }
     return counts;
   }, [questions]);
@@ -68,8 +73,8 @@ export function PracticeView({ questions, progress, onCompleteQuestion }: Practi
     return null;
   }
 
-  const handleSelectSection = (sec: ExerciseSectionId | 'all') => {
-    setSelectedSection(sec);
+  const handleSelectCategory = (cat: PracticeCategoryId) => {
+    setSelectedCategory(cat);
     setCurrentIndex(0);
   };
 
@@ -86,8 +91,8 @@ export function PracticeView({ questions, progress, onCompleteQuestion }: Practi
     const raw = overrideInput ?? currentInput;
     const nextAttempt = submitAttempt(currentAttempt, raw, currentQuestion);
     setAttemptsByQuestion((prev) => ({ ...prev, [currentQuestion.id]: nextAttempt }));
-    if (isResolvedStatus(nextAttempt.status)) {
-      onCompleteQuestion(currentQuestion, nextAttempt);
+    if (nextAttempt.status === 'hint-retry' || isResolvedStatus(nextAttempt.status)) {
+      onRecordAttempt(currentQuestion, nextAttempt);
     }
   };
 
@@ -116,19 +121,19 @@ export function PracticeView({ questions, progress, onCompleteQuestion }: Practi
     <div className="space-y-5">
       <div className="print-hide space-y-3 border-b border-border-editorial pb-3.5">
         <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
-          {SECTION_META.map((sec) => (
+          {PRACTICE_CATEGORY_META.map((cat) => (
             <button
-              key={sec.id}
+              key={cat.id}
               type="button"
-              onClick={() => handleSelectSection(sec.id)}
-              aria-pressed={selectedSection === sec.id}
+              onClick={() => handleSelectCategory(cat.id)}
+              aria-pressed={selectedCategory === cat.id}
               className={`min-h-11 shrink-0 rounded-md border px-3 py-1.5 text-sm sm:min-h-9 sm:px-2.5 ${
-                selectedSection === sec.id
+                selectedCategory === cat.id
                   ? 'border-border-editorial bg-surface font-medium text-ink'
                   : 'border-transparent text-ink-muted hover:text-ink'
               }`}
             >
-              {sec.shortLabel} ({sectionCounts[sec.id] ?? 0})
+              {cat.label} ({categoryCounts[cat.id]})
             </button>
           ))}
         </div>
@@ -191,8 +196,6 @@ export function PracticeView({ questions, progress, onCompleteQuestion }: Practi
         onNext={handleNext}
         nextLabel={safeIndex < filteredQuestions.length - 1 ? 'Câu tiếp theo' : 'Quay lại câu đầu'}
       />
-
-      <StatsTable questions={questions} progress={progress} />
     </div>
   );
 }

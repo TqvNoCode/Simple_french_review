@@ -1,25 +1,39 @@
 import { describe, expect, it } from 'vitest';
 import { allQuestions } from '../src/data/frenchData';
+import { computeCategoryStats } from '../src/lib/stats';
 import { createInitialProgress } from '../src/lib/storage';
-import { computeSectionStats } from '../src/lib/stats';
 
-describe('computeSectionStats', () => {
-  it('computes initial achieved=0 and unachieved=total across all sections', () => {
-    const stats = computeSectionStats(allQuestions, createInitialProgress());
+describe('computeCategoryStats', () => {
+  it('starts with 0 achieved, 0 failed, and 60 untouched across 3 grouped categories', () => {
+    const stats = computeCategoryStats(allQuestions, createInitialProgress());
     expect(stats.total).toBe(60);
     expect(stats.achieved).toBe(0);
-    expect(stats.unachieved).toBe(60);
-    expect(stats.inMistakeQueue).toBe(0);
-    expect(stats.rows).toHaveLength(6);
+    expect(stats.failed).toBe(0);
+    expect(stats.untouched).toBe(60);
+    expect(stats.achievedPct).toBe(0);
+    expect(stats.failedPct).toBe(0);
+    expect(stats.untouchedPct).toBe(100);
+
+    expect(stats.rows.map((r) => [r.categoryId, r.total])).toEqual([
+      ['mcq', 25],
+      ['fill', 30],
+      ['error-correction', 5],
+    ]);
   });
 
-  it('accurately counts achieved, unachieved, and mistake queue items per section', () => {
+  it('computes achieved, failed, untouched, and percentages per grouped category', () => {
     const progress = {
       ...createInitialProgress(),
-      solvedIds: ['ex1-b1-q01', 'ex1-b1-q02', 'ex1-b4-q01'],
+      solvedIds: ['ex1-b1-q01', 'ex1-b2-q01', 'ex1-b4-q01', 'ex1-b5-q01'],
       mistakeQueue: {
-        'ex1-b2-q01': {
-          questionId: 'ex1-b2-q01',
+        'ex1-b1-q02': {
+          questionId: 'ex1-b1-q02',
+          consecutiveCorrect: 0,
+          wrongCount: 1,
+          lastAttemptAt: '2026-12-11T10:00:00Z',
+        },
+        'ex1-b3a-q01': {
+          questionId: 'ex1-b3a-q01',
           consecutiveCorrect: 0,
           wrongCount: 1,
           lastAttemptAt: '2026-12-11T10:00:00Z',
@@ -27,23 +41,27 @@ describe('computeSectionStats', () => {
       },
     };
 
-    const stats = computeSectionStats(allQuestions, progress);
-    expect(stats.achieved).toBe(3);
-    expect(stats.unachieved).toBe(57);
-    expect(stats.inMistakeQueue).toBe(1);
+    const stats = computeCategoryStats(allQuestions, progress);
+    expect(stats.achieved).toBe(4);
+    expect(stats.failed).toBe(2);
+    expect(stats.untouched).toBe(54);
 
-    const b1 = stats.rows.find((r) => r.sectionId === 'b1')!;
-    expect(b1.total).toBe(15);
-    expect(b1.achieved).toBe(2);
-    expect(b1.unachieved).toBe(13);
+    const mcq = stats.rows.find((r) => r.categoryId === 'mcq')!;
+    expect(mcq.achieved).toBe(2);
+    expect(mcq.failed).toBe(1);
+    expect(mcq.untouched).toBe(22);
+    expect(mcq.achievedPct).toBe(8);
+    expect(mcq.failedPct).toBe(4);
 
-    const b2 = stats.rows.find((r) => r.sectionId === 'b2')!;
-    expect(b2.achieved).toBe(0);
-    expect(b2.unachieved).toBe(10);
-    expect(b2.inMistakeQueue).toBe(1);
+    const fill = stats.rows.find((r) => r.categoryId === 'fill')!;
+    expect(fill.achieved).toBe(1);
+    expect(fill.failed).toBe(1);
+    expect(fill.untouched).toBe(28);
 
-    const b4 = stats.rows.find((r) => r.sectionId === 'b4')!;
-    expect(b4.achieved).toBe(1);
-    expect(b4.unachieved).toBe(9);
+    const err = stats.rows.find((r) => r.categoryId === 'error-correction')!;
+    expect(err.achieved).toBe(1);
+    expect(err.failed).toBe(0);
+    expect(err.untouched).toBe(4);
+    expect(err.achievedPct).toBe(20);
   });
 });

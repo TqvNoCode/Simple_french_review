@@ -2,6 +2,7 @@ import type {
   ExerciseSectionId,
   GrammarReference,
   PassageData,
+  PracticeCategoryId,
   StudyQuestion,
   StudySet,
   VocabCategory,
@@ -24,15 +25,27 @@ export const combinedGrammar: GrammarReference = {
 
 export const combinedVocabulary: VocabCategory[] = studySets.flatMap((set) => set.vocabulary);
 
-export const SECTION_META: Array<{ id: ExerciseSectionId | 'all'; label: string; shortLabel: string }> = [
-  { id: 'all', label: 'Tất cả bài tập', shortLabel: 'Tất cả' },
-  { id: 'b1', label: 'Bài 1 · Ngữ pháp', shortLabel: 'Bài 1' },
-  { id: 'b2', label: 'Bài 2 · Từ vựng', shortLabel: 'Bài 2' },
-  { id: 'b3a', label: 'Bài 3A · Chia ĐT (Tương lai)', shortLabel: 'Bài 3A' },
-  { id: 'b3b', label: 'Bài 3B · Chia ĐT (Quá khứ)', shortLabel: 'Bài 3B' },
-  { id: 'b4', label: 'Bài 4 · Điền từ đoạn văn', shortLabel: 'Bài 4' },
-  { id: 'b5', label: 'Bài 5 · Tìm & sửa lỗi sai', shortLabel: 'Bài 5' },
+export const PRACTICE_CATEGORY_META: Array<{ id: PracticeCategoryId; label: string }> = [
+  { id: 'all', label: 'Tất cả' },
+  { id: 'mcq', label: 'Trắc nghiệm' },
+  { id: 'fill', label: 'Điền từ' },
+  { id: 'error-correction', label: 'Tìm lỗi sai' },
 ];
+
+const SECTION_TO_CATEGORY: Record<ExerciseSectionId, Exclude<PracticeCategoryId, 'all'>> = {
+  b1: 'mcq',
+  b2: 'mcq',
+  b3a: 'fill',
+  b3b: 'fill',
+  b4: 'fill',
+  b5: 'error-correction',
+};
+
+export function getPracticeCategory(
+  question: StudyQuestion,
+): Exclude<PracticeCategoryId, 'all'> {
+  return SECTION_TO_CATEGORY[question.sectionId];
+}
 
 export function getPassageById(passageId?: string): PassageData | undefined {
   if (!passageId) return undefined;

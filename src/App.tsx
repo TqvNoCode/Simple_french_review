@@ -4,6 +4,7 @@ import { AppShell, type ActiveTab } from './components/AppShell';
 import { CheatSheetView } from './components/CheatSheet/CheatSheetView';
 import { MistakeQueueView } from './components/MistakeQueue/MistakeQueueView';
 import { PracticeView } from './components/Practice/PracticeView';
+import { StatsView } from './components/Stats/StatsView';
 import { allQuestions, combinedGrammar, combinedVocabulary } from './data/frenchData';
 import {
   recordPracticeOutcome,
@@ -24,7 +25,7 @@ export default function App() {
     setStorageFailed(!saveProgress(next));
   };
 
-  const handleCompleteGuidedQuestion = (question: StudyQuestion, attempt: AttemptState) => {
+  const handleRecordGuidedAttempt = (question: StudyQuestion, attempt: AttemptState) => {
     const result = recordPracticeOutcome(progress, question, attempt, 'guided');
     persistProgress(result.progress);
   };
@@ -41,19 +42,19 @@ export default function App() {
     setStorageFailed(false);
   };
 
-  const questionIds = useMemo(() => new Set(allQuestions.map((q) => q.id)), []);
-  const solvedCount = useMemo(
-    () => progress.solvedIds.filter((id) => questionIds.has(id)).length,
-    [progress.solvedIds, questionIds],
-  );
   const mistakeCount = Object.keys(progress.mistakeQueue).length;
+  const solvedCount = useMemo(() => {
+    const mistakeSet = new Set(Object.keys(progress.mistakeQueue));
+    const questionIds = new Set(allQuestions.map((q) => q.id));
+    return progress.solvedIds.filter((id) => questionIds.has(id) && !mistakeSet.has(id)).length;
+  }, [progress.mistakeQueue, progress.solvedIds]);
 
   return (
     <AppShell
       activeTab={activeTab}
       onSelectTab={setActiveTab}
       solvedCount={solvedCount}
-      totalCount={allQuestions.length}
+      failedCount={mistakeCount}
       mistakeCount={mistakeCount}
       onResetProgress={handleResetProgress}
     >
@@ -75,14 +76,7 @@ export default function App() {
           key={`pr-${resetVersion}`}
           questions={allQuestions}
           progress={progress}
-          onCompleteQuestion={handleCompleteGuidedQuestion}
-        />
-      )}
-      {activeTab === 'cheatsheet' && (
-        <CheatSheetView
-          key={`cs-${resetVersion}`}
-          grammar={combinedGrammar}
-          vocabulary={combinedVocabulary}
+          onRecordAttempt={handleRecordGuidedAttempt}
         />
       )}
       {activeTab === 'mistakes' && (
@@ -91,6 +85,16 @@ export default function App() {
           progress={progress}
           onCompleteMistakeAttempt={handleCompleteMistakeAttempt}
           onGoToPractice={() => setActiveTab('practice')}
+        />
+      )}
+      {activeTab === 'stats' && (
+        <StatsView questions={allQuestions} progress={progress} />
+      )}
+      {activeTab === 'cheatsheet' && (
+        <CheatSheetView
+          key={`cs-${resetVersion}`}
+          grammar={combinedGrammar}
+          vocabulary={combinedVocabulary}
         />
       )}
     </AppShell>

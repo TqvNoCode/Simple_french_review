@@ -35,6 +35,23 @@ describe('practiceEngine', () => {
     expect(afterResolved).toBe(state);
   });
 
+  it('records Attempt 1 mistakes immediately without double-counting wrongCount on Attempt 2', () => {
+    const q = getQuestionById('ex1-b1-q01')!;
+    let progress = createInitialProgress();
+
+    // Attempt 1 wrong -> immediately marks Chưa đạt (mistakeQueue) with wrongCount = 1
+    let state = submitAttempt(createAttemptState(), 'A', q);
+    progress = recordPracticeOutcome(progress, q, state, 'guided', '2026-12-11T10:00:00Z').progress;
+    expect(progress.mistakeQueue[q.id]?.wrongCount).toBe(1);
+    expect(progress.solvedIds).not.toContain(q.id);
+
+    // Attempt 2 wrong -> wrongCount remains 1 for the same question attempt
+    state = submitAttempt(state, 'C', q);
+    progress = recordPracticeOutcome(progress, q, state, 'guided', '2026-12-11T10:00:05Z').progress;
+    expect(progress.mistakeQueue[q.id]?.wrongCount).toBe(1);
+    expect(progress.userAnswers[q.id]).toBe('B');
+  });
+
   it('allows manual hint toggle and self-correction on Attempt 2', () => {
     const q = getQuestionById('ex1-b1-q03')!; // correct is A
     let state = createAttemptState();

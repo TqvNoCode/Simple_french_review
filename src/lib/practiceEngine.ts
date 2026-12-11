@@ -137,7 +137,8 @@ export function recordPracticeOutcome(
   mode: PracticeMode,
   nowIso: string = new Date().toISOString(),
 ): OutcomeResult {
-  if (!isResolvedStatus(attemptState.status)) {
+  const isGuidedRetry = mode === 'guided' && attemptState.status === 'hint-retry';
+  if (!isResolvedStatus(attemptState.status) && !isGuidedRetry) {
     return { progress, graduatedNow: false };
   }
 
@@ -148,29 +149,32 @@ export function recordPracticeOutcome(
   const solvedSet = new Set(progress.solvedIds);
   const graduatedSet = new Set(progress.graduatedIds);
   const nextQueue: Record<string, MistakeEntry> = { ...progress.mistakeQueue };
-  const nextAnswers: Record<string, string> = {
-    ...progress.userAnswers,
-    [qId]: attemptState.status === 'correct' ? attemptState.lastInput : question.correctAnswer,
-  };
+  const nextAnswers: Record<string, string> = { ...progress.userAnswers };
+
+  if (isResolvedStatus(attemptState.status)) {
+    nextAnswers[qId] =
+      attemptState.status === 'correct' ? attemptState.lastInput : question.correctAnswer;
+  }
 
   let graduatedNow = false;
 
   if (mode === 'guided') {
     if (cleanFirstTryCorrect) {
       solvedSet.add(qId);
-    }
-    if (hadMistake) {
+      delete nextQueue[qId];
+    } else if (hadMistake) {
+      solvedSet.delete(qId);
+      graduatedSet.delete(qId);
       const existing = nextQueue[qId];
+      const shouldIncrementWrong = isGuidedRetry || !existing;
       nextQueue[qId] = {
         questionId: qId,
         consecutiveCorrect: 0,
-        wrongCount: (existing?.wrongCount ?? 0) + 1,
+        wrongCount: shouldIncrementWrong ? (existing?.wrongCount ?? 0) + 1 : existing.wrongCount,
         lastAttemptAt: nowIso,
       };
-      graduatedSet.delete(qId);
     }
   } else {
-    // mistake-queue mode
     const existing = nextQueue[qId] ?? {
       questionId: qId,
       consecutiveCorrect: 0,

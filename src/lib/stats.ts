@@ -1,63 +1,81 @@
-import { SECTION_META } from '../data/frenchData';
-import type { ExerciseSectionId, StudyQuestion } from '../types/french';
+import { getPracticeCategory, PRACTICE_CATEGORY_META } from '../data/frenchData';
+import type { PracticeCategoryId, StudyQuestion } from '../types/french';
 import type { StudyProgress } from './practiceEngine';
 
-export interface SectionStatRow {
-  sectionId: ExerciseSectionId;
+export interface CategoryStatRow {
+  categoryId: Exclude<PracticeCategoryId, 'all'>;
   label: string;
   total: number;
   achieved: number;
-  unachieved: number;
-  inMistakeQueue: number;
+  failed: number;
+  untouched: number;
+  achievedPct: number;
+  failedPct: number;
+  untouchedPct: number;
 }
 
 export interface PracticeStatsSummary {
-  rows: SectionStatRow[];
+  rows: CategoryStatRow[];
   total: number;
   achieved: number;
-  unachieved: number;
-  inMistakeQueue: number;
+  failed: number;
+  untouched: number;
+  achievedPct: number;
+  failedPct: number;
+  untouchedPct: number;
 }
 
-export function computeSectionStats(
+function toPct(part: number, total: number): number {
+  if (total <= 0) return 0;
+  return Math.round((part / total) * 100);
+}
+
+function summarizeGroup(
+  items: readonly StudyQuestion[],
+  solvedSet: Set<string>,
+  mistakeSet: Set<string>,
+) {
+  const total = items.length;
+  const failed = items.filter((q) => mistakeSet.has(q.id)).length;
+  const achieved = items.filter((q) => !mistakeSet.has(q.id) && solvedSet.has(q.id)).length;
+  const untouched = Math.max(0, total - achieved - failed);
+
+  return {
+    total,
+    achieved,
+    failed,
+    untouched,
+    achievedPct: toPct(achieved, total),
+    failedPct: toPct(failed, total),
+    untouchedPct: toPct(untouched, total),
+  };
+}
+
+export function computeCategoryStats(
   questions: readonly StudyQuestion[],
   progress: StudyProgress,
 ): PracticeStatsSummary {
   const solvedSet = new Set(progress.solvedIds);
   const mistakeSet = new Set(Object.keys(progress.mistakeQueue));
 
-  const sectionDefs = SECTION_META.filter(
-    (meta): meta is { id: ExerciseSectionId; label: string; shortLabel: string } =>
+  const categoryDefs = PRACTICE_CATEGORY_META.filter(
+    (meta): meta is { id: Exclude<PracticeCategoryId, 'all'>; label: string } =>
       meta.id !== 'all',
   );
 
-  const rows: SectionStatRow[] = sectionDefs
-    .map((sec) => {
-      const secQuestions = questions.filter((q) => q.sectionId === sec.id);
-      const total = secQuestions.length;
-      const achieved = secQuestions.filter((q) => solvedSet.has(q.id)).length;
-      const inMistakeQueue = secQuestions.filter((q) => mistakeSet.has(q.id)).length;
-
+  const rows: CategoryStatRow[] = categoryDefs
+    .map((cat) => {
+      const catQuestions = questions.filter((q) => getPracticeCategory(q) === cat.id);
       return {
-        sectionId: sec.id,
-        label: sec.label,
-        total,
-        achieved,
-        unachieved: total - achieved,
-        inMistakeQueue,
+        categoryId: cat.id,
+        label: cat.label,
+        ...summarizeGroup(catQuestions, solvedSet, mistakeSet),
       };
     })
     .filter((row) => row.total > 0);
 
-  const total = questions.length;
-  const achieved = questions.filter((q) => solvedSet.has(q.id)).length;
-  const inMistakeQueue = questions.filter((q) => mistakeSet.has(q.id)).length;
-
   return {
     rows,
-    total,
-    achieved,
-    unachieved: total - achieved,
-    inMistakeQueue,
+    ...summarizeGroup(questions, solvedSet, mistakeSet),
   };
 }
