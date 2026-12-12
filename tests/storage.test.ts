@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { createInitialProgress, loadProgress, resetProgress, saveProgress, STORAGE_KEY } from '../src/lib/storage';
+import { createAttemptState } from '../src/lib/practiceEngine';
+import { createPracticeSession } from '../src/lib/practiceSession';
+import {
+  clearPracticeSession,
+  createInitialProgress,
+  loadPracticeSession,
+  loadProgress,
+  resetProgress,
+  savePracticeSession,
+  saveProgress,
+  SESSION_STORAGE_KEY,
+  STORAGE_KEY,
+} from '../src/lib/storage';
 
 function makeMemoryStorage() {
   const map = new Map<string, string>();
@@ -99,5 +111,104 @@ describe('storage', () => {
     expect(sanitized.graduatedIds).toEqual([]);
     expect(Object.keys(sanitized.mistakeQueue)).toEqual(['valid']);
     expect(sanitized.userAnswers).toEqual({ q1: 'sera' });
+  });
+
+  it('saves, loads, sanitizes, and clears PracticeSession cleanly', () => {
+    const mem = makeMemoryStorage();
+    expect(loadPracticeSession(mem)).toBeNull();
+
+    const session = {
+      ...createPracticeSession(['ex1-b1-q01', 'ex1-b4-q01'], 'mcq'),
+      indexByCategory: { all: 3, mcq: 1 },
+      attemptsByQuestion: {
+        'ex1-b1-q01': {
+          ...createAttemptState(),
+          status: 'correct' as const,
+          lastInput: 'B',
+        },
+      },
+      inputsByQuestion: { 'ex1-b4-q01': 'achè' },
+    };
+
+    expect(savePracticeSession(session, mem)).toBe(true);
+    expect(loadPracticeSession(mem)).toEqual(session);
+
+    // Clear removes key
+    expect(clearPracticeSession(mem)).toBe(true);
+    expect(mem.getItem(SESSION_STORAGE_KEY)).toBeNull();
+    expect(loadPracticeSession(mem)).toBeNull();
+
+    // Corrupt JSON, wrong version, or empty deckIds -> null
+    mem.setItem(SESSION_STORAGE_KEY, '{broken');
+    expect(loadPracticeSession(mem)).toBeNull();
+
+    mem.setItem(SESSION_STORAGE_KEY, JSON.stringify({ version: 2, deckIds: ['q1'] }));
+    expect(loadPracticeSession(mem)).toBeNull();
+
+    mem.setItem(SESSION_STORAGE_KEY, JSON.stringify({ version: 1, deckIds: [] }));
+    expect(loadPracticeSession(mem)).toBeNull();
+
+    // Sanitizes invalid nested fields safely
+    mem.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        deckIds: ['q1'],
+        selectedCategory: 'invalid-cat',
+        indexByCategory: { all: 3.8, mcq: -2, bad: 1 },
+        attemptsByQuestion: {
+          q1: {
+            attempts: 1,
+            accentWarnings: 0,
+            status: 'hint-retry',
+            eliminatedOptions: ['A'],
+            showHint: true,
+            lastInput: 'A',
+            mismatchedBaseChars: [],
+          },
+          badStatus: {
+            attempts: 0,
+            accentWarnings: 0,
+            status: 'unknown',
+            eliminatedOptions: [],
+            showHint: false,
+            lastInput: '',
+            mismatchedBaseChars: [],
+          },
+          badOpt: {
+            attempts: 0,
+            accentWarnings: 0,
+            status: 'idle',
+            eliminatedOptions: ['Z'],
+            showHint: false,
+            lastInput: '',
+            mismatchedBaseChars: [],
+          },
+        },
+        inputsByQuestion: { q1: 'draft', q2: 123 },
+      }),
+    );
+
+    const sanitized = loadPracticeSession(mem)!;
+    expect(sanitized.selectedCategory).toBe('all');
+    expect(sanitized.indexByCategory).toEqual({ all: 3 });
+    expect(Object.keys(sanitized.attemptsByQuestion)).toEqual(['q1']);
+    expect(sanitized.inputsByQuestion).toEqual({ q1: 'draft' });
+
+    // Storage errors fallback safely
+    const throwingStorage = {
+      getItem: () => {
+        throw new Error('SecurityError');
+      },
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+      removeItem: () => {
+        throw new Error('SecurityError');
+      },
+    };
+    expect(loadPracticeSession(throwingStorage)).toBeNull();
+    expect(savePracticeSession(session, throwingStorage)).toBe(false);
+    expect(clearPracticeSession(throwingStorage)).toBe(false);
   });
 });

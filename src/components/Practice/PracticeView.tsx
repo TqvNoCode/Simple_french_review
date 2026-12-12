@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { ChevronLeft, ChevronRight, Shuffle } from 'lucide-react';
 import { getPassageById, getPracticeCategory, PRACTICE_CATEGORY_META } from '../../data/frenchData';
 import {
@@ -9,6 +9,7 @@ import {
   type AttemptState,
   type StudyProgress,
 } from '../../lib/practiceEngine';
+import { getCategoryIndex, type PracticeSession } from '../../lib/practiceSession';
 import type { PracticeCategoryId, StudyQuestion } from '../../types/french';
 import { PassagePanel } from './PassagePanel';
 import { QuestionCard } from './QuestionCard';
@@ -16,6 +17,11 @@ import { QuestionCard } from './QuestionCard';
 interface PracticeViewProps {
   questions: readonly StudyQuestion[];
   progress: StudyProgress;
+  session: PracticeSession;
+  onSelectCategory: (cat: PracticeCategoryId) => void;
+  onChangeIndex: (cat: PracticeCategoryId, index: number) => void;
+  onChangeInput: (questionId: string, value: string) => void;
+  onUpdateAttempt: (questionId: string, attempt: AttemptState) => void;
   onRecordAttempt: (question: StudyQuestion, attempt: AttemptState) => void;
   onReshuffle: () => void;
 }
@@ -23,13 +29,16 @@ interface PracticeViewProps {
 export function PracticeView({
   questions,
   progress,
+  session,
+  onSelectCategory,
+  onChangeIndex,
+  onChangeInput,
+  onUpdateAttempt,
   onRecordAttempt,
   onReshuffle,
 }: PracticeViewProps) {
-  const [selectedCategory, setSelectedCategory] = useState<PracticeCategoryId>('all');
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [attemptsByQuestion, setAttemptsByQuestion] = useState<Record<string, AttemptState>>({});
-  const [inputsByQuestion, setInputsByQuestion] = useState<Record<string, string>>({});
+  const { selectedCategory, attemptsByQuestion, inputsByQuestion } = session;
+  const currentIndex = getCategoryIndex(session, selectedCategory);
 
   const filteredQuestions = useMemo(() => {
     if (selectedCategory === 'all') return questions;
@@ -68,8 +77,7 @@ export function PracticeView({
       conjugation: 0,
     };
     for (const q of questions) {
-      const cat = getPracticeCategory(q);
-      counts[cat] += 1;
+      counts[getPracticeCategory(q)] += 1;
     }
     return counts;
   }, [questions]);
@@ -78,47 +86,31 @@ export function PracticeView({
     return null;
   }
 
-  const handleSelectCategory = (cat: PracticeCategoryId) => {
-    setSelectedCategory(cat);
-    setCurrentIndex(0);
-  };
-
-  const handleReshuffle = () => {
-    onReshuffle();
-    setCurrentIndex(0);
-  };
-
   const handleChangeInput = (val: string) => {
-    setInputsByQuestion((prev) => ({ ...prev, [currentQuestion.id]: val }));
+    onChangeInput(currentQuestion.id, val);
   };
 
   const handleSubmit = (overrideInput?: string) => {
     const raw = overrideInput ?? currentInput;
     const nextAttempt = submitAttempt(currentAttempt, raw, currentQuestion);
-    setAttemptsByQuestion((prev) => ({ ...prev, [currentQuestion.id]: nextAttempt }));
+    onUpdateAttempt(currentQuestion.id, nextAttempt);
     if (nextAttempt.status === 'hint-retry' || isResolvedStatus(nextAttempt.status)) {
       onRecordAttempt(currentQuestion, nextAttempt);
     }
   };
 
   const handleToggleHint = () => {
-    setAttemptsByQuestion((prev) => ({
-      ...prev,
-      [currentQuestion.id]: toggleHint(currentAttempt),
-    }));
+    onUpdateAttempt(currentQuestion.id, toggleHint(currentAttempt));
   };
 
   const handleNext = () => {
-    if (safeIndex < filteredQuestions.length - 1) {
-      setCurrentIndex(safeIndex + 1);
-    } else {
-      setCurrentIndex(0);
-    }
+    const nextIndex = safeIndex < filteredQuestions.length - 1 ? safeIndex + 1 : 0;
+    onChangeIndex(selectedCategory, nextIndex);
   };
 
   const handlePrev = () => {
     if (safeIndex > 0) {
-      setCurrentIndex(safeIndex - 1);
+      onChangeIndex(selectedCategory, safeIndex - 1);
     }
   };
 
@@ -130,7 +122,7 @@ export function PracticeView({
             <button
               key={cat.id}
               type="button"
-              onClick={() => handleSelectCategory(cat.id)}
+              onClick={() => onSelectCategory(cat.id)}
               aria-pressed={selectedCategory === cat.id}
               className={`min-h-11 shrink-0 rounded-md border px-3 py-1.5 text-sm transition-colors duration-150 sm:min-h-9 sm:px-2.5 ${
                 selectedCategory === cat.id
@@ -151,7 +143,7 @@ export function PracticeView({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={handleReshuffle}
+              onClick={onReshuffle}
               className="inline-flex min-h-11 items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink sm:min-h-8 sm:px-1.5 sm:py-1"
             >
               <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />

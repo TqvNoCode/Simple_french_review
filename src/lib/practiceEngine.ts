@@ -160,8 +160,24 @@ export function recordPracticeOutcome(
 
   if (mode === 'guided') {
     if (cleanFirstTryCorrect) {
-      solvedSet.add(qId);
-      delete nextQueue[qId];
+      const existing = nextQueue[qId];
+      if (existing) {
+        const nextStreak = existing.consecutiveCorrect + 1;
+        if (nextStreak >= MISTAKE_MASTERY_TARGET) {
+          delete nextQueue[qId];
+          graduatedSet.add(qId);
+          solvedSet.add(qId);
+          graduatedNow = true;
+        } else {
+          nextQueue[qId] = {
+            ...existing,
+            consecutiveCorrect: nextStreak,
+            lastAttemptAt: nowIso,
+          };
+        }
+      } else {
+        solvedSet.add(qId);
+      }
     } else if (hadMistake) {
       solvedSet.delete(qId);
       graduatedSet.delete(qId);

@@ -388,4 +388,132 @@ test.describe('French Study App E2E & Accessibility', () => {
 
     expect(consoleIssues).toEqual([]);
   });
+
+  test('Persists practice question, per-category position, and attempts across tab switches and page reload + 2-streak mistake consistency on reshuffle', async ({
+    page,
+  }) => {
+    const consoleIssues: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' || msg.type() === 'warning') {
+        consoleIssues.push(`[${msg.type()}] ${msg.text()}`);
+      }
+    });
+    page.on('pageerror', (err) => consoleIssues.push(`[pageerror] ${err.message}`));
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+
+    // Answer questions 1-3 cleanly in Tất cả (93) and advance to question 4
+    for (let i = 0; i < 3; i += 1) {
+      const q = await findVisibleQuestion(page);
+      if (q.type === 'mcq') {
+        await page.keyboard.press(optionKeyToDigit(q.correctAnswer));
+        await page.keyboard.press('Enter');
+      } else {
+        const input = page.getByLabel('Đáp án tiếng Pháp của bạn:');
+        await input.fill(q.correctAnswer);
+        await input.press('Enter');
+      }
+      await expect(page.getByTestId('correct-banner')).toBeVisible();
+      await page.keyboard.press('Enter');
+    }
+
+    await expect(page.locator('#panel-practice')).toContainText('4 / 93');
+    const q4 = await findVisibleQuestion(page);
+    if (q4.type !== 'mcq') {
+      await page.getByLabel('Đáp án tiếng Pháp của bạn:').fill('brouillon');
+    } else {
+      await page.keyboard.press('h');
+      await expect(page.getByTestId('guided-hint-banner')).toBeVisible();
+    }
+
+    // Switch to Tra cứu nhanh -> Bất quy tắc, then switch back to Luyện tập có hướng dẫn
+    await page.getByRole('tab', { name: /Tra cứu nhanh/ }).click();
+    await page.getByRole('button', { name: 'Bất quy tắc' }).click();
+    await expect(page.getByText('ser-')).toBeVisible();
+
+    await page.getByRole('tab', { name: /Luyện tập có hướng dẫn/ }).click();
+    await expect(page.locator('#panel-practice')).toContainText('4 / 93');
+    const q4AfterTab = await findVisibleQuestion(page);
+    expect(q4AfterTab.id).toBe(q4.id);
+
+    if (q4.type !== 'mcq') {
+      await expect(page.getByLabel('Đáp án tiếng Pháp của bạn:')).toHaveValue('brouillon');
+    } else {
+      await expect(page.getByTestId('guided-hint-banner')).toBeVisible();
+    }
+
+    // Previous question 3 still shows solved banner
+    await page.getByRole('button', { name: 'Trước', exact: true }).click();
+    await expect(page.getByTestId('correct-banner')).toBeVisible();
+    await page.getByRole('button', { name: 'Tiếp', exact: true }).click();
+    await expect(page.locator('#panel-practice')).toContainText('4 / 93');
+
+    // Switch category pills -> remembers separate position per category
+    await page.getByRole('button', { name: 'Trắc nghiệm (40)' }).click();
+    await page.getByRole('button', { name: 'Tiếp', exact: true }).click();
+    await expect(page.locator('#panel-practice')).toContainText('2 / 40');
+    const mcqQ2 = await findVisibleQuestion(page);
+
+    await page.getByRole('button', { name: 'Điền từ (30)' }).click();
+    await expect(page.locator('#panel-practice')).toContainText('1 / 30');
+
+    await page.getByRole('button', { name: 'Trắc nghiệm (40)' }).click();
+    await expect(page.locator('#panel-practice')).toContainText('2 / 40');
+    expect((await findVisibleQuestion(page)).id).toBe(mcqQ2.id);
+
+    // Reload page (F5) -> restores exact category, question 2/40, and Tất cả position 4/93
+    await page.reload();
+    await expect(page.locator('#panel-practice')).toContainText('2 / 40');
+    expect((await findVisibleQuestion(page)).id).toBe(mcqQ2.id);
+
+    await page.getByRole('button', { name: 'Tất cả (93)' }).click();
+    await expect(page.locator('#panel-practice')).toContainText('4 / 93');
+    expect((await findVisibleQuestion(page)).id).toBe(q4.id);
+
+    // Mistake queue 2-streak consistency after Trộn lại (Hướng A)
+    await page.getByRole('button', { name: 'Tìm lỗi sai (5)' }).click();
+    const errQ = await findVisibleQuestion(page);
+    const errInput = page.getByLabel('Đáp án tiếng Pháp của bạn:');
+    await errInput.fill('faux');
+    await errInput.press('Enter');
+    await expect(page.getByTestId('guided-hint-banner')).toBeVisible();
+    await expect(page.getByTestId('header-failed-count')).toHaveText('1');
+
+    // Reshuffle -> resets to question 1/5 while preserving Đạt/Chưa đạt
+    await page.getByRole('button', { name: 'Trộn lại' }).click();
+    await expect(page.locator('#panel-practice')).toContainText('1 / 5');
+    await expect(page.getByTestId('header-achieved-count')).toHaveText('3');
+    await expect(page.getByTestId('header-failed-count')).toHaveText('1');
+
+    // Find that same failed question in the reshuffled deck and answer cleanly once -> 1/2 (still failed!)
+    let current = await findVisibleQuestion(page);
+    while (current.id !== errQ.id) {
+      await page.getByRole('button', { name: 'Tiếp', exact: true }).click();
+      current = await findVisibleQuestion(page);
+    }
+    await page.getByLabel('Đáp án tiếng Pháp của bạn:').fill(errQ.correctAnswer);
+    await page.getByLabel('Đáp án tiếng Pháp của bạn:').press('Enter');
+    await expect(page.getByTestId('correct-banner')).toBeVisible();
+    await expect(page.getByTestId('header-failed-count')).toHaveText('1');
+    await expect(page.getByTestId('header-achieved-count')).toHaveText('3');
+
+    // Mistake queue tab reflects 1/2 streak and allows 2nd clean answer to graduate
+    await page.getByRole('tab', { name: /Hàng đợi lỗi sai/ }).click();
+    await expect(page.getByTestId('mistake-streak')).toContainText('1/2');
+    await page.getByLabel('Đáp án tiếng Pháp của bạn:').fill(errQ.correctAnswer);
+    await page.getByLabel('Đáp án tiếng Pháp của bạn:').press('Enter');
+    await expect(page.getByTestId('header-failed-count')).toHaveText('0');
+    await expect(page.getByTestId('header-achieved-count')).toHaveText('4');
+
+    // Reset clears both progress and practice session
+    await page.getByRole('button', { name: 'Đặt lại' }).click();
+    await page.getByRole('button', { name: 'Xác nhận xóa' }).click();
+    await expect(page.getByTestId('header-achieved-count')).toHaveText('0');
+    await expect(page.getByTestId('header-failed-count')).toHaveText('0');
+    await page.getByRole('tab', { name: /Luyện tập có hướng dẫn/ }).click();
+    await expect(page.locator('#panel-practice')).toContainText('1 / 93');
+
+    expect(consoleIssues).toEqual([]);
+  });
 });

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Award, BookCheck } from 'lucide-react';
 import { getPassageById, getQuestionById } from '../../data/frenchData';
 import {
@@ -10,26 +10,26 @@ import {
   type AttemptState,
   type StudyProgress,
 } from '../../lib/practiceEngine';
+import type { MistakeTabState } from '../../lib/practiceSession';
 import type { StudyQuestion } from '../../types/french';
 import { PassagePanel } from '../Practice/PassagePanel';
 import { QuestionCard } from '../Practice/QuestionCard';
 
 interface MistakeQueueViewProps {
   progress: StudyProgress;
+  tabState: MistakeTabState;
+  onChangeTabState: (updater: (prev: MistakeTabState) => MistakeTabState) => void;
   onCompleteMistakeAttempt: (question: StudyQuestion, attempt: AttemptState) => boolean;
   onGoToPractice: () => void;
 }
 
 export function MistakeQueueView({
   progress,
+  tabState,
+  onChangeTabState,
   onCompleteMistakeAttempt,
   onGoToPractice,
 }: MistakeQueueViewProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [attempt, setAttempt] = useState<AttemptState>(() => createAttemptState());
-  const [inputValue, setInputValue] = useState('');
-  const [graduatedNotice, setGraduatedNotice] = useState<string | null>(null);
-
   const queuedItems = useMemo(() => {
     return Object.values(progress.mistakeQueue)
       .map((entry) => {
@@ -39,51 +39,84 @@ export function MistakeQueueView({
       .filter((item): item is NonNullable<typeof item> => item !== null);
   }, [progress.mistakeQueue]);
 
-  const safeIndex = Math.min(activeIndex, Math.max(0, queuedItems.length - 1));
+  const safeIndex = Math.min(tabState.activeIndex, Math.max(0, queuedItems.length - 1));
   const currentItem = queuedItems[safeIndex];
+  const isStaleQuestion =
+    tabState.activeQuestionId !== null &&
+    currentItem !== undefined &&
+    tabState.activeQuestionId !== currentItem.question.id &&
+    !tabState.graduatedNotice;
+
+  const attempt = isStaleQuestion ? createAttemptState() : tabState.attempt;
+  const inputValue = isStaleQuestion ? '' : tabState.inputValue;
   const passage = getPassageById(currentItem?.question.passageId);
+
+  const handleChangeInput = (val: string) => {
+    if (!currentItem) return;
+    onChangeTabState((prev) => ({
+      ...prev,
+      activeIndex: safeIndex,
+      activeQuestionId: currentItem.question.id,
+      attempt: isStaleQuestion ? createAttemptState() : prev.attempt,
+      inputValue: val,
+    }));
+  };
 
   const handleSubmit = (overrideInput?: string) => {
     if (!currentItem) return;
     const raw = overrideInput ?? inputValue;
     const nextAttempt = submitAttempt(attempt, raw, currentItem.question);
-    setAttempt(nextAttempt);
+    let nextNotice: string | null = null;
 
     if (isResolvedStatus(nextAttempt.status)) {
       const graduated = onCompleteMistakeAttempt(currentItem.question, nextAttempt);
       if (graduated) {
-        setGraduatedNotice(
-          `Câu ${currentItem.question.indexInSection} (${currentItem.question.sectionTitle}) đã đúng ${MISTAKE_MASTERY_TARGET}/${MISTAKE_MASTERY_TARGET} lần liên tiếp và tốt nghiệp khỏi hàng đợi.`,
-        );
-      } else {
-        setGraduatedNotice(null);
+        nextNotice = `Câu ${currentItem.question.indexInSection} (${currentItem.question.sectionTitle}) đã đúng ${MISTAKE_MASTERY_TARGET}/${MISTAKE_MASTERY_TARGET} lần liên tiếp và tốt nghiệp khỏi hàng đợi.`;
       }
     }
+
+    onChangeTabState((prev) => ({
+      ...prev,
+      activeIndex: safeIndex,
+      activeQuestionId: currentItem.question.id,
+      attempt: nextAttempt,
+      inputValue: overrideInput ?? inputValue,
+      graduatedNotice: isResolvedStatus(nextAttempt.status) ? nextNotice : prev.graduatedNotice,
+    }));
+  };
+
+  const handleToggleHint = () => {
+    if (!currentItem) return;
+    onChangeTabState((prev) => ({
+      ...prev,
+      activeIndex: safeIndex,
+      activeQuestionId: currentItem.question.id,
+      attempt: toggleHint(attempt),
+      inputValue,
+    }));
   };
 
   const handleNext = () => {
-    setAttempt(createAttemptState());
-    setInputValue('');
-    if (queuedItems.length > 1) {
-      setActiveIndex((prev) => (prev + 1) % queuedItems.length);
-    } else {
-      setActiveIndex(0);
-    }
+    const nextIndex = queuedItems.length > 1 ? (safeIndex + 1) % queuedItems.length : 0;
+    onChangeTabState(() => ({
+      activeIndex: nextIndex,
+      activeQuestionId: null,
+      attempt: createAttemptState(),
+      inputValue: '',
+      graduatedNotice: null,
+    }));
   };
 
   if (queuedItems.length === 0) {
     return (
       <div className="space-y-4">
-        {graduatedNotice && (
+        {tabState.graduatedNotice && (
           <div role="status" className="flex items-center gap-2.5 rounded-lg border border-success/35 bg-success-soft p-4 text-sm text-ink">
             <Award className="h-5 w-5 shrink-0 text-success" aria-hidden="true" />
-            <span>{graduatedNotice}</span>
+            <span>{tabState.graduatedNotice}</span>
           </div>
         )}
-        <section
-          role="status"
-          className="rounded-lg border border-border-editorial bg-surface p-8 text-center"
-        >
+        <section role="status" className="rounded-lg border border-border-editorial bg-surface p-8 text-center">
           <BookCheck className="mx-auto h-9 w-9 text-success" aria-hidden="true" />
           <h2 className="mt-3 font-serif text-xl font-medium text-ink">
             Không có lỗi sai nào trong hàng đợi
@@ -107,10 +140,10 @@ export function MistakeQueueView({
 
   return (
     <div className="space-y-5">
-      {graduatedNotice && (
+      {tabState.graduatedNotice && (
         <div role="status" className="flex items-center gap-2.5 rounded-lg border border-success/35 bg-success-soft p-4 text-sm text-ink">
           <Award className="h-5 w-5 shrink-0 text-success" aria-hidden="true" />
-          <span>{graduatedNotice}</span>
+          <span>{tabState.graduatedNotice}</span>
         </div>
       )}
 
@@ -132,9 +165,7 @@ export function MistakeQueueView({
                 key={slot}
                 aria-hidden="true"
                 className={`h-2.5 w-2.5 rounded-full border ${
-                  slot < currentStreak
-                    ? 'border-success bg-success'
-                    : 'border-ink-muted/60 bg-surface'
+                  slot < currentStreak ? 'border-success bg-success' : 'border-ink-muted/60 bg-surface'
                 }`}
               />
             ))}
@@ -146,20 +177,16 @@ export function MistakeQueueView({
       </div>
 
       {passage && (
-        <PassagePanel
-          passage={passage}
-          activeBlankNumber={currentItem.question.blankNumber}
-          filledAnswers={{}}
-        />
+        <PassagePanel passage={passage} activeBlankNumber={currentItem.question.blankNumber} filledAnswers={{}} />
       )}
 
       <QuestionCard
         question={currentItem.question}
         attempt={attempt}
         inputValue={inputValue}
-        onChangeInput={setInputValue}
+        onChangeInput={handleChangeInput}
         onSubmit={handleSubmit}
-        onToggleHint={() => setAttempt((prev) => toggleHint(prev))}
+        onToggleHint={handleToggleHint}
         onNext={handleNext}
         nextLabel="Ôn câu tiếp trong hàng đợi"
       />

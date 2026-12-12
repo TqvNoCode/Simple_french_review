@@ -122,4 +122,41 @@ describe('practiceEngine', () => {
     expect(progress.graduatedIds).toContain(q.id);
     expect(progress.solvedIds).toContain(q.id);
   });
+
+  it('enforces 2-streak mistake-queue graduation even when answered cleanly in guided mode after reshuffle', () => {
+    const q = getQuestionById('ex1-b1-q02')!;
+    let progress = createInitialProgress();
+
+    // Fail once in guided mode -> enters mistakeQueue at 0/2
+    const failed = submitAttempt(createAttemptState(), 'A', q);
+    progress = recordPracticeOutcome(progress, q, failed, 'guided', '2026-12-11T10:00:00Z').progress;
+    expect(progress.mistakeQueue[q.id]?.consecutiveCorrect).toBe(0);
+
+    // After reshuffle, clean 1st-try correct in guided mode -> 1/2 (stays in queue, not yet solved)
+    const clean1 = submitAttempt(createAttemptState(), q.correctAnswer, q);
+    const out1 = recordPracticeOutcome(progress, q, clean1, 'guided', '2026-12-11T10:01:00Z');
+    progress = out1.progress;
+    expect(out1.graduatedNow).toBe(false);
+    expect(progress.mistakeQueue[q.id]?.consecutiveCorrect).toBe(1);
+    expect(progress.solvedIds).not.toContain(q.id);
+
+    // Failing again in guided mode resets streak back to 0/2
+    const failAgain = submitAttempt(createAttemptState(), 'A', q);
+    progress = recordPracticeOutcome(progress, q, failAgain, 'guided', '2026-12-11T10:02:00Z').progress;
+    expect(progress.mistakeQueue[q.id]?.consecutiveCorrect).toBe(0);
+    expect(progress.mistakeQueue[q.id]?.wrongCount).toBe(2);
+
+    // Two clean 1st-try guided answers -> 1/2 then graduates at 2/2
+    const clean2 = submitAttempt(createAttemptState(), q.correctAnswer, q);
+    progress = recordPracticeOutcome(progress, q, clean2, 'guided', '2026-12-11T10:03:00Z').progress;
+    expect(progress.mistakeQueue[q.id]?.consecutiveCorrect).toBe(1);
+
+    const clean3 = submitAttempt(createAttemptState(), q.correctAnswer, q);
+    const outGrad = recordPracticeOutcome(progress, q, clean3, 'guided', '2026-12-11T10:04:00Z');
+    progress = outGrad.progress;
+    expect(outGrad.graduatedNow).toBe(true);
+    expect(progress.mistakeQueue[q.id]).toBeUndefined();
+    expect(progress.graduatedIds).toContain(q.id);
+    expect(progress.solvedIds).toContain(q.id);
+  });
 });

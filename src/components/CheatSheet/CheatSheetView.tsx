@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import type { CheatSheetSection, CheatSheetTabState } from '../../lib/practiceSession';
 import type { GrammarReference, VocabCategory } from '../../types/french';
 import { IrregularVerbsSection } from './IrregularVerbsSection';
 import { TensesTable } from './TensesTable';
@@ -9,14 +10,18 @@ import { VocabularySection } from './VocabularySection';
 interface CheatSheetViewProps {
   grammar: GrammarReference;
   vocabulary: VocabCategory[];
+  tabState: CheatSheetTabState;
+  onChangeTabState: (updater: (prev: CheatSheetTabState) => CheatSheetTabState) => void;
 }
 
-type CheatSheetSection = 'tenses' | 'irregulars' | 'traps' | 'vocabulary';
-
-export function CheatSheetView({ grammar, vocabulary }: CheatSheetViewProps) {
-  const [section, setSection] = useState<CheatSheetSection>('tenses');
-  const [activeRecall, setActiveRecall] = useState(false);
-  const [revealedKeys, setRevealedKeys] = useState<Set<string>>(() => new Set());
+export function CheatSheetView({
+  grammar,
+  vocabulary,
+  tabState,
+  onChangeTabState,
+}: CheatSheetViewProps) {
+  const { section, activeRecall, revealedKeys } = tabState;
+  const revealedKeySet = useMemo(() => new Set(revealedKeys), [revealedKeys]);
 
   const allCellIds = useMemo(() => {
     const ids: string[] = [];
@@ -53,24 +58,25 @@ export function CheatSheetView({ grammar, vocabulary }: CheatSheetViewProps) {
   );
 
   const handleToggleCell = (cellId: string) => {
-    setRevealedKeys((prev) => {
-      const next = new Set(prev);
+    onChangeTabState((prev) => {
+      const next = new Set(prev.revealedKeys);
       if (next.has(cellId)) {
         next.delete(cellId);
       } else {
         next.add(cellId);
       }
-      return next;
+      return { ...prev, revealedKeys: Array.from(next) };
     });
   };
 
   const handleToggleRecallMode = () => {
-    setActiveRecall((prev) => {
-      const next = !prev;
-      if (next) {
-        setRevealedKeys(new Set());
-      }
-      return next;
+    onChangeTabState((prev) => {
+      const nextRecall = !prev.activeRecall;
+      return {
+        ...prev,
+        activeRecall: nextRecall,
+        revealedKeys: nextRecall ? [] : prev.revealedKeys,
+      };
     });
   };
 
@@ -89,7 +95,7 @@ export function CheatSheetView({ grammar, vocabulary }: CheatSheetViewProps) {
             <button
               key={tab.id}
               type="button"
-              onClick={() => setSection(tab.id)}
+              onClick={() => onChangeTabState((prev) => ({ ...prev, section: tab.id }))}
               aria-pressed={section === tab.id}
               className={`min-h-11 rounded-md border px-3 py-1.5 text-sm sm:min-h-9 ${
                 section === tab.id
@@ -121,14 +127,14 @@ export function CheatSheetView({ grammar, vocabulary }: CheatSheetViewProps) {
             <>
               <button
                 type="button"
-                onClick={() => setRevealedKeys(new Set(allCellIds))}
+                onClick={() => onChangeTabState((prev) => ({ ...prev, revealedKeys: [...allCellIds] }))}
                 className="min-h-11 px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink sm:min-h-8 sm:px-2 sm:py-1"
               >
                 Hiện tất cả
               </button>
               <button
                 type="button"
-                onClick={() => setRevealedKeys(new Set())}
+                onClick={() => onChangeTabState((prev) => ({ ...prev, revealedKeys: [] }))}
                 className="min-h-11 px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink sm:min-h-8 sm:px-2 sm:py-1"
               >
                 Ẩn tất cả
@@ -142,7 +148,7 @@ export function CheatSheetView({ grammar, vocabulary }: CheatSheetViewProps) {
         <TensesTable
           grammar={grammar}
           activeRecall={activeRecall}
-          revealedKeys={revealedKeys}
+          revealedKeys={revealedKeySet}
           onToggleCell={handleToggleCell}
         />
       )}
@@ -150,7 +156,7 @@ export function CheatSheetView({ grammar, vocabulary }: CheatSheetViewProps) {
         <IrregularVerbsSection
           grammar={grammar}
           activeRecall={activeRecall}
-          revealedKeys={revealedKeys}
+          revealedKeys={revealedKeySet}
           onToggleCell={handleToggleCell}
         />
       )}
@@ -158,7 +164,7 @@ export function CheatSheetView({ grammar, vocabulary }: CheatSheetViewProps) {
         <TrapsSection
           grammar={grammar}
           activeRecall={activeRecall}
-          revealedKeys={revealedKeys}
+          revealedKeys={revealedKeySet}
           onToggleCell={handleToggleCell}
         />
       )}
@@ -166,7 +172,7 @@ export function CheatSheetView({ grammar, vocabulary }: CheatSheetViewProps) {
         <VocabularySection
           categories={vocabulary}
           activeRecall={activeRecall}
-          revealedKeys={revealedKeys}
+          revealedKeys={revealedKeySet}
           onToggleCell={handleToggleCell}
         />
       )}

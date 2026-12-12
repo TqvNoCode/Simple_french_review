@@ -6,38 +6,41 @@ import { MistakeQueueView } from './components/MistakeQueue/MistakeQueueView';
 import { PracticeView } from './components/Practice/PracticeView';
 import { StatsView } from './components/Stats/StatsView';
 import {
-  allQuestions,
   combinedGrammar,
   combinedVocabulary,
   getQuestionById,
-  verbConjugationDb,
 } from './data/frenchData';
-import { generateRandomConjugationSet } from './lib/conjugationEngine';
+import { usePracticeSession } from './hooks/usePracticeSession';
 import {
   recordPracticeOutcome,
   type AttemptState,
   type StudyProgress,
 } from './lib/practiceEngine';
+import {
+  createInitialCheatSheetTabState,
+  createInitialMistakeTabState,
+  type CheatSheetTabState,
+  type MistakeTabState,
+} from './lib/practiceSession';
 import { startPresenceHeartbeat } from './lib/presencePing';
-import { shuffleArray } from './lib/shuffle';
 import { loadProgress, resetProgress, saveProgress } from './lib/storage';
 import type { StudyQuestion } from './types/french';
-
-function buildPracticeDeck(pinnedIds?: readonly string[]): StudyQuestion[] {
-  return shuffleArray([
-    ...allQuestions,
-    ...generateRandomConjugationSet(verbConjugationDb, Math.random, pinnedIds),
-  ]);
-}
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('practice');
   const [progress, setProgress] = useState<StudyProgress>(() => loadProgress());
-  const [practiceQuestions, setPracticeQuestions] = useState<StudyQuestion[]>(() =>
-    buildPracticeDeck([...Object.keys(progress.mistakeQueue), ...progress.solvedIds])
-  );
-  const [resetVersion, setResetVersion] = useState(0);
   const [storageFailed, setStorageFailed] = useState(false);
+  const [mistakeTabState, setMistakeTabState] = useState<MistakeTabState>(() =>
+    createInitialMistakeTabState(),
+  );
+  const [cheatSheetTabState, setCheatSheetTabState] = useState<CheatSheetTabState>(() =>
+    createInitialCheatSheetTabState(),
+  );
+
+  const practice = usePracticeSession([
+    ...Object.keys(progress.mistakeQueue),
+    ...progress.solvedIds,
+  ]);
 
   useEffect(() => startPresenceHeartbeat(import.meta.env.VITE_PRESENCE_ENDPOINT), []);
 
@@ -58,20 +61,23 @@ export default function App() {
   };
 
   const handleReshuffle = () => {
-    setPracticeQuestions(buildPracticeDeck());
+    practice.reshuffle(Object.keys(progress.mistakeQueue));
   };
 
   const handleResetProgress = () => {
     setProgress(resetProgress());
-    setPracticeQuestions(buildPracticeDeck());
-    setResetVersion((v) => v + 1);
+    practice.resetSession();
+    setMistakeTabState(createInitialMistakeTabState());
+    setCheatSheetTabState(createInitialCheatSheetTabState());
     setStorageFailed(false);
   };
 
   const mistakeCount = Object.keys(progress.mistakeQueue).length;
   const solvedCount = useMemo(() => {
     const mistakeSet = new Set(Object.keys(progress.mistakeQueue));
-    return progress.solvedIds.filter((id) => getQuestionById(id) !== undefined && !mistakeSet.has(id)).length;
+    return progress.solvedIds.filter(
+      (id) => getQuestionById(id) !== undefined && !mistakeSet.has(id),
+    ).length;
   }, [progress.mistakeQueue, progress.solvedIds]);
 
   return (
@@ -98,29 +104,35 @@ export default function App() {
 
       {activeTab === 'practice' && (
         <PracticeView
-          key={`pr-${resetVersion}`}
-          questions={practiceQuestions}
+          questions={practice.questions}
           progress={progress}
+          session={practice.session}
+          onSelectCategory={practice.selectCategory}
+          onChangeIndex={practice.setCategoryIndex}
+          onChangeInput={practice.changeInput}
+          onUpdateAttempt={practice.updateAttempt}
           onRecordAttempt={handleRecordGuidedAttempt}
           onReshuffle={handleReshuffle}
         />
       )}
       {activeTab === 'mistakes' && (
         <MistakeQueueView
-          key={`mq-${resetVersion}`}
           progress={progress}
+          tabState={mistakeTabState}
+          onChangeTabState={setMistakeTabState}
           onCompleteMistakeAttempt={handleCompleteMistakeAttempt}
           onGoToPractice={() => setActiveTab('practice')}
         />
       )}
       {activeTab === 'stats' && (
-        <StatsView questions={practiceQuestions} progress={progress} />
+        <StatsView questions={practice.questions} progress={progress} />
       )}
       {activeTab === 'cheatsheet' && (
         <CheatSheetView
-          key={`cs-${resetVersion}`}
           grammar={combinedGrammar}
           vocabulary={combinedVocabulary}
+          tabState={cheatSheetTabState}
+          onChangeTabState={setCheatSheetTabState}
         />
       )}
     </AppShell>
